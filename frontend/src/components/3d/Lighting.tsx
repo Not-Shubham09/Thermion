@@ -1,41 +1,39 @@
 import React from 'react';
-import { SceneTimeline } from '../ScrollStory/SceneTimeline';
-import { RevealLighting } from './Lighting/RevealLighting';
-import { getRevealState } from './Animation/ScrollTimeline';
 
 interface LightingProps {
   scrollProgress?: number;
 }
 
-export const Lighting: React.FC<LightingProps> = ({ scrollProgress = 0 }) => {
-  const revealState = getRevealState(scrollProgress);
-
+export const Lighting: React.FC<LightingProps> = () => {
   return (
     <group>
-      <SceneTimeline scrollProgress={scrollProgress} />
-      <RevealLighting spotlightIntensity={revealState.spotlightIntensity} />
+      {/* Base Ambient Light */}
+      <ambientLight intensity={0.6} color="#ffffff" />
 
-      {/* Main Directional Studio Key Light with reduced shadow map size for performance */}
-      <directionalLight
-        position={[6, 8, 5]}
-        intensity={1.8}
-        color="#ffffff"
-        castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
-        shadow-camera-far={18}
-        shadow-camera-left={-5}
-        shadow-camera-right={5}
-        shadow-camera-top={5}
-        shadow-camera-bottom={-5}
-        shadow-bias={-0.001}
+      {/* Natural Sky/Ground Hemisphere Light */}
+      <hemisphereLight
+        args={['#f8fafc', '#0f172a', 0.8]}
+        position={[0, 50, 0]}
       />
 
-      {/* Soft Bottom Fill Light — no shadow */}
-      <directionalLight position={[0, -5, 0]} intensity={0.35} color="#0284c7" />
+      {/* Key Studio Directional Light with Shadows */}
+      <directionalLight
+        position={[8, 12, 6]}
+        intensity={1.5}
+        color="#ffffff"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-far={20}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-6}
+        shadow-bias={-0.0005}
+      />
 
-      {/* Ambient base — reduces need for extra point lights */}
-      <ambientLight intensity={0.15} color="#f8fafc" />
+      {/* Soft Blue Rim/Fill Light */}
+      <directionalLight position={[-6, 4, -5]} intensity={0.6} color="#38bdf8" />
     </group>
   );
 };

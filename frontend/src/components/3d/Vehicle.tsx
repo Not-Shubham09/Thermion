@@ -1,22 +1,30 @@
 import React, { Suspense } from 'react';
 import { CarModel } from './CarModel';
 import { ModelErrorBoundary } from './ModelErrorBoundary';
+import { ContactShadows } from '@react-three/drei';
 
 interface VehicleProps {
   scrollProgress?: number;
 }
 
-export const Vehicle: React.FC<VehicleProps> = () => {
+export const Vehicle: React.FC<VehicleProps> = ({ scrollProgress = 0 }) => {
   return (
     <group position={[0, 0, 0]}>
-      {/* 3D Helpers: AxesHelper & GridHelper */}
-      <axesHelper args={[5]} />
-      <gridHelper args={[10, 10, '#06b6d4', '#cbd5e1']} position={[0, 0, 0]} />
+      {/* Soft Contact Shadow beneath vehicle */}
+      <ContactShadows
+        position={[0, 0, 0]}
+        opacity={0.65}
+        scale={10}
+        blur={1.8}
+        far={4}
+        resolution={512}
+        color="#0f172a"
+      />
 
-      {/* Render ONLY the Tesla GLB Model */}
-      <ModelErrorBoundary modelPath="/models/tesla_cybertruck_optimized.glb">
+      {/* Model Loader with Error Boundary & Suspense */}
+      <ModelErrorBoundary>
         <Suspense fallback={null}>
-          <CarModel />
+          <CarModel scrollProgress={scrollProgress} />
         </Suspense>
       </ModelErrorBoundary>
     </group>
