@@ -84,11 +84,14 @@ class AgentConfig:
     })
 
 
+from backend.interfaces.safety import IBatterySafetyAgent
+
+
 # ── Agent ────────────────────────────────────────────────────────────────────
 
-class BatterySafetyAgent:
+class BatterySafetyAgent(IBatterySafetyAgent):
     """
-    Autonomous battery safety classifier.
+    Autonomous battery safety classifier implementing IBatterySafetyAgent.
     Thread-safe — holds no mutable state after __init__.
     """
 

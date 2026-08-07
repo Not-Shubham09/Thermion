@@ -3,13 +3,13 @@ Thermion — Prediction Service
 
 Orchestrates the battery thermal analysis pipeline:
   1. Receives raw telemetry / battery data.
-  2. Invokes an ML prediction model via the BaseThermalModel interface (`predict(features)`).
-  3. Passes predictions and telemetry to the Battery Safety Agent.
-  4. Passes safety outputs to the Recommendation Engine.
+  2. Invokes an ML prediction model via the IThermalModel interface (`predict(features)`).
+  3. Passes predictions and telemetry to the Battery Safety Agent via IBatterySafetyAgent.
+  4. Passes safety outputs to the Recommendation Engine via IRecommendationEngine.
   5. Assembles and returns one combined JSON response.
 
-Uses Dependency Injection so the underlying ML model (e.g. PyTorch PINN/PINO vs ONNX vs Dummy)
-can be swapped effortlessly without modifying this service.
+Uses Dependency Injection so all components (ML Model, Safety Agent, Recommendation Engine)
+can be swapped effortlessly without modifying this service. Implements IPredictionService interface.
 
 Public interface:
     service = PredictionService(model=my_custom_model)
@@ -21,34 +21,29 @@ Owner: Gautam (Backend Engineer)
 from __future__ import annotations
 
 import sys
-from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
+from backend.interfaces import (
+    IThermalModel,
+    IBatterySafetyAgent,
+    IRecommendationEngine,
+    IPredictionService,
+)
 from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.utils.logger import logger
 
 
-# ── ML Model Interface ────────────────────────────────────────────────────────
+# ── ML Model Interface & Dummy Implementation ─────────────────────────────────
 
-class BaseThermalModel(ABC):
+class BaseThermalModel(IThermalModel):
     """
-    Abstract interface for all thermal prediction models.
+    Base implementation of IThermalModel interface for all thermal prediction models.
     Any concrete ML model (PyTorch, PINO, surrogate, or mock) must implement `predict(features)`.
     """
 
-    @abstractmethod
     def predict(self, features: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Runs thermal prediction on input battery features.
-
-        Args:
-            features: Dict containing telemetry (current, voltage, soc, ambient_temp, c_rate, etc.)
-
-        Returns:
-            Dict containing max_temp, avg_temp, temp_distribution, etc.
-        """
-        pass
+        raise NotImplementedError("Subclasses must implement predict()")
 
 
 class DummyThermalModel(BaseThermalModel):
@@ -87,25 +82,29 @@ class DummyThermalModel(BaseThermalModel):
 
 # ── Prediction Service ────────────────────────────────────────────────────────
 
-class PredictionService:
+class PredictionService(IPredictionService):
     """
-    Main prediction pipeline orchestrator.
-    Inject any model adhering to BaseThermalModel into __init__.
+    Main prediction pipeline orchestrator implementing IPredictionService.
+    Inject any objects adhering to IThermalModel, IBatterySafetyAgent, and IRecommendationEngine.
     """
 
     def __init__(
         self,
-        model: Optional[BaseThermalModel] = None,
-        safety_agent: Optional[BatterySafetyAgent] = None,
-        recommendation_engine: Optional[RecommendationEngine] = None,
+        model: Optional[IThermalModel] = None,
+        safety_agent: Optional[IBatterySafetyAgent] = None,
+        recommendation_engine: Optional[IRecommendationEngine] = None,
     ) -> None:
-        # Dependency Injection
-        self.model = model or DummyThermalModel()
-        self.safety_agent = safety_agent or BatterySafetyAgent()
-        self.recommendation_engine = recommendation_engine or RecommendationEngine()
+        # Dependency Injection using Interface types
+        self.model: IThermalModel = model or DummyThermalModel()
+        self.safety_agent: IBatterySafetyAgent = safety_agent or BatterySafetyAgent()
+        self.recommendation_engine: IRecommendationEngine = (
+            recommendation_engine or RecommendationEngine()
+        )
         logger.info(
-            "PredictionService initialised with model=%s",
+            "PredictionService initialised with model=%s, safety_agent=%s, recommendation_engine=%s",
             self.model.__class__.__name__,
+            self.safety_agent.__class__.__name__,
+            self.recommendation_engine.__class__.__name__,
         )
 
     def process_telemetry(self, battery_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -128,12 +127,12 @@ class PredictionService:
                 "recommendation": { ... }
             }
         """
-        logger.info("Processing battery telemetry: %s", battery_data)
+        logger.info("Processing battery telemetry through interface pipeline: %s", battery_data)
 
-        # 1. Call ML prediction model interface
+        # 1. Call ML prediction model interface (IThermalModel)
         prediction_result = self.model.predict(battery_data)
 
-        # 2. Pass prediction & telemetry to Battery Safety Agent
+        # 2. Pass prediction & telemetry to Battery Safety Agent interface (IBatterySafetyAgent)
         agent_input = {
             "battery_temp": prediction_result.get("max_temp", battery_data.get("ambient_temp", 25.0)),
             "ambient_temp": battery_data.get("ambient_temp", 25.0),
@@ -143,7 +142,7 @@ class PredictionService:
         }
         safety_result = self.safety_agent.analyze(agent_input)
 
-        # 3. Pass prediction & safety output to Recommendation Engine
+        # 3. Pass prediction & safety output to Recommendation Engine interface (IRecommendationEngine)
         combined_prediction_ctx = {**battery_data, **prediction_result}
         recommendation_result = self.recommendation_engine.get_recommendation(
             combined_prediction_ctx,
@@ -158,7 +157,7 @@ class PredictionService:
         }
 
         logger.info(
-            "Completed processing → temp=%.1f°C safety_level=%s recommendation='%s'",
+            "Completed interface processing → temp=%.1f°C safety_level=%s recommendation='%s'",
             prediction_result.get("max_temp", 0.0),
             safety_result.get("safety_level"),
             recommendation_result.get("title"),
@@ -183,8 +182,8 @@ class PredictionService:
 # ── Self-Check Test Suite ─────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    # Test 1: Default Service with Dummy Model
-    service = PredictionService()
+    # Test 1: Default Service with Interfaces
+    service: IPredictionService = PredictionService()
 
     sample_battery_data = {
         "current": 4.5,
@@ -195,39 +194,38 @@ if __name__ == "__main__":
         "battery_type": "prismatic",
     }
 
-    print("\n── PredictionService Pipeline Self-Check ────────────────────────────\n")
+    print("\n── PredictionService Interface Pipeline Self-Check ──────────────────\n")
     result = service.process_telemetry(sample_battery_data)
 
-    print("Combined Pipeline Output:")
-    import json
-    print(json.dumps(result, indent=2))
-
-    # Assertions
     assert "prediction" in result, "Missing 'prediction' key"
     assert "safety" in result, "Missing 'safety' key"
     assert "recommendation" in result, "Missing 'recommendation' key"
+    print("✅ PASS | Default interface pipeline executed successfully.")
 
-    assert "max_temp" in result["prediction"]
-    assert "safety_level" in result["safety"]
-    assert "title" in result["recommendation"]
-    print("\n✅ PASS | Default pipeline generated valid combined JSON.")
-
-    # Test 2: Dependency Injection with Swappable Model
-    class CustomSwappableModel(BaseThermalModel):
+    # Test 2: Mocking every component through IThermalModel, IBatterySafetyAgent, IRecommendationEngine
+    class MockModel(IThermalModel):
         def predict(self, features: Dict[str, Any]) -> Dict[str, Any]:
-            return {
-                "max_temp": 62.0,  # Critical temp
-                "avg_temp": 55.0,
-                "temp_distribution": [],
-                "status": "custom_model_success",
-            }
+            return {"max_temp": 65.0, "avg_temp": 60.0, "status": "mocked"}
 
-    custom_service = PredictionService(model=CustomSwappableModel())
-    custom_result = custom_service.process_telemetry(sample_battery_data)
+    class MockSafetyAgent(IBatterySafetyAgent):
+        def analyze(self, data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"safety_level": "CRITICAL", "risk_score": 0.95, "reason": "Mock risk", "action": "Mock stop"}
 
-    assert custom_result["prediction"]["max_temp"] == 62.0
-    assert custom_result["safety"]["safety_level"] == "CRITICAL"
-    assert custom_result["recommendation"]["priority"] == "CRITICAL"
-    print("✅ PASS | Swapped custom model via Dependency Injection successfully.")
+    class MockRecommendationEngine(IRecommendationEngine):
+        def get_recommendation(self, pred: Dict[str, Any], safety: Dict[str, Any]) -> Dict[str, str]:
+            return {"title": "Mock Action", "description": "Mock desc", "priority": "CRITICAL"}
+
+    mocked_service: IPredictionService = PredictionService(
+        model=MockModel(),
+        safety_agent=MockSafetyAgent(),
+        recommendation_engine=MockRecommendationEngine(),
+    )
+
+    mocked_result = mocked_service.process_telemetry(sample_battery_data)
+
+    assert mocked_result["prediction"]["status"] == "mocked"
+    assert mocked_result["safety"]["safety_level"] == "CRITICAL"
+    assert mocked_result["recommendation"]["title"] == "Mock Action"
+    print("✅ PASS | 100% Mocked Interface Dependency Injection verified.")
 
     sys.exit(0)

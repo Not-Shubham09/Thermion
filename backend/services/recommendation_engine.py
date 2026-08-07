@@ -61,9 +61,12 @@ class RecommendationRule:
         return None
 
 
-class RecommendationEngine:
+from backend.interfaces.recommendation import IRecommendationEngine
+
+
+class RecommendationEngine(IRecommendationEngine):
     """
-    Rule-based recommendation engine for battery thermal management.
+    Rule-based recommendation engine implementing IRecommendationEngine.
     """
 
     def __init__(self) -> None:

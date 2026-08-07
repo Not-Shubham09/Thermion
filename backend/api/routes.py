@@ -5,7 +5,7 @@ Defines RESTful FastAPI endpoints for thermal prediction, safety analysis,
 and recommendation generation.
 
 Routes:
-  POST /api/v1/predict -> Accepts PredictionRequest, invokes PredictionService, returns CombinedResponse
+  POST /api/v1/predict -> Accepts PredictionRequest, injects IPredictionService, returns CombinedResponse
   POST /api/v1/analysis -> Evaluates battery safety state
   POST /api/v1/recommendation -> Generates mitigation recommendations
   POST /api/v1/health -> Assesses State of Health (SOH)
@@ -13,24 +13,28 @@ Routes:
 Owned by: Project Lead (Shubham) — integration wiring.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from backend.api.dependencies import get_prediction_service
+from backend.interfaces.prediction import IPredictionService
 from backend.models.schemas import (
-    PredictionRequest, PredictionResponse,
-    SafetyResult, Recommendation, CombinedResponse,
-    AnalysisRequest, AnalysisResponse,
-    RecommendationRequest, RecommendationResponse,
-    HealthRequest, HealthResponse,
+    AnalysisRequest,
+    AnalysisResponse,
+    CombinedResponse,
+    HealthRequest,
+    HealthResponse,
+    PredictionRequest,
+    RecommendationRequest,
+    RecommendationResponse,
 )
-from backend.services.prediction import PredictionService
 from backend.services.battery_agent import BatterySafetyAgent
-from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
+from backend.services.recommendation_engine import RecommendationEngine
 from backend.utils.logger import logger
 
 router = APIRouter()
 
-# Service singletons — instantiated once at application startup
-_prediction_service = PredictionService()
+# Singletons for direct legacy endpoints
 _safety_agent = BatterySafetyAgent()
 _recommendation_engine = RecommendationEngine()
 _health_agent = BatteryHealthAgent()
@@ -43,17 +47,19 @@ _health_agent = BatteryHealthAgent()
     tags=["Thermal Intelligence"],
     summary="Predict thermal state and generate autonomous safety & recommendation report",
 )
-async def predict_temperature(request: PredictionRequest) -> CombinedResponse:
+async def predict_temperature(
+    request: PredictionRequest,
+    prediction_service: IPredictionService = Depends(get_prediction_service),
+) -> CombinedResponse:
     """
     POST /api/v1/predict
 
     Receives battery telemetry inputs, validates parameters via PredictionRequest,
-    invokes PredictionService to call the ML prediction model, passes prediction to
-    the Battery Safety Agent, passes safety output to the Recommendation Engine,
-    and returns a unified CombinedResponse JSON.
+    injects IPredictionService interface, delegates processing through the ML model,
+    Battery Safety Agent, and Recommendation Engine, returning a CombinedResponse.
     """
     try:
-        combined_result = _prediction_service.process_telemetry(request.model_dump())
+        combined_result = prediction_service.process_telemetry(request.model_dump())
         return combined_result
     except Exception as e:
         logger.error("Error in POST /predict route: %s", e, exc_info=True)
