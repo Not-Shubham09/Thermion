@@ -10,17 +10,28 @@ import { Parallax } from '../components/ScrollStory/Parallax';
 import { RevealSequence } from '../components/3d/Animation/RevealSequence';
 import { getRevealState } from '../components/3d/Animation/ScrollTimeline';
 import { DigitalTwinCanvas } from '../components/3d/DigitalTwinCanvas';
+import { ConfigWizardModal } from '../components/wizard/ConfigWizardModal';
 import { Container } from '../components/ui/Container';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
-import { Cpu, ShieldCheck, Layers, Zap, Activity, Eye } from 'lucide-react';
+import { Cpu, ShieldCheck, Layers, Zap, Activity, Eye, Sliders } from 'lucide-react';
 
 interface HomePageProps {
   onLaunchPlatform?: () => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
+export const HomePage: React.FC<HomePageProps> = () => {
   const [digitalTwinActive, setDigitalTwinActive] = useState<boolean>(false);
+  const [wizardOpen, setWizardOpen] = useState<boolean>(false);
+
+  const handleLaunchClick = () => {
+    setWizardOpen(true);
+  };
+
+  const handleStartSimulation = () => {
+    setWizardOpen(false);
+    setDigitalTwinActive(true);
+  };
 
   if (digitalTwinActive) {
     return <DigitalTwinCanvas onBackToVehicle={() => setDigitalTwinActive(false)} />;
@@ -59,11 +70,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
               </div>
             )}
 
+            {/* 5-Step Battery Configuration Wizard Modal */}
+            <ConfigWizardModal
+              isOpen={wizardOpen}
+              onClose={() => setWizardOpen(false)}
+              onStartSimulation={handleStartSimulation}
+            />
+
             {/* Fixed Glass Navigation Bar */}
-            <Navbar onLaunch={() => setDigitalTwinActive(true)} />
+            <Navbar onLaunch={handleLaunchClick} />
 
             {/* STAGE 1: Fullscreen Hero Section */}
-            <Hero scrollProgress={scrollProgress} onLaunch={() => setDigitalTwinActive(true)} />
+            <Hero
+              scrollProgress={scrollProgress}
+              onLaunch={handleLaunchClick}
+              onExplore={() => {
+                const el = document.getElementById('technology');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
 
             {/* STAGE 2: Technology & Physics Architecture */}
             <FadeSection id="technology" className="pt-32">
@@ -198,7 +223,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
                       variant="primary"
                       icon={Zap}
                       iconPosition="right"
-                      onClick={() => setDigitalTwinActive(true)}
+                      onClick={handleLaunchClick}
                     >
                       LAUNCH THERMION PLATFORM
                     </Button>
