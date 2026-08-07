@@ -18,10 +18,8 @@ asyncpg==0.29.0           # Async PostgreSQL driver
 alembic==1.13.1           # Database migrations
 
 # ── AI / Inference ───────────────────────────────────────────────────────────
-# CPU build keeps the Docker image lean — swap index-url for CUDA if needed
-torch==2.3.0+cpu
-torchvision==0.18.0+cpu
---extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.3.0
+torchvision==0.18.0
 
 numpy==1.26.4
 scipy==1.13.1             # Used by HeatmapGenerator for spatial interpolation
