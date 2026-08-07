@@ -1,9 +1,7 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { FallbackCar } from './FallbackCar';
+import { Component, ErrorInfo, ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
-  scrollProgress?: number;
   modelPath?: string;
 }
 
@@ -23,17 +21,19 @@ export class ModelErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('=== 3D MODEL LOADING FAILURE DETECTED ===');
-    console.error('Model Path:', this.props.modelPath || '/models/tesla_cybertruck_optimized.glb');
-    console.error('Error Message:', error.message);
-    console.error('Error Stack:', error.stack);
-    console.error('Component Stack:', errorInfo.componentStack);
-    console.warn('-> Switched rendering pipeline seamlessly to FallbackCar procedural model.');
+    console.error('================================================');
+    console.error('❌ MODEL LOADING FAILURE DETECTED');
+    console.error('================================================');
+    console.error('• Model Path:', this.props.modelPath || '/models/tesla_cybertruck_optimized.glb');
+    console.error('• Error Message:', error.message);
+    console.error('• Error Stack:', error.stack);
+    console.error('• Component Stack:', errorInfo.componentStack);
+    console.error('================================================');
   }
 
   public render() {
     if (this.state.hasError) {
-      return <FallbackCar scrollProgress={this.props.scrollProgress || 0} />;
+      return null;
     }
 
     return this.props.children;
