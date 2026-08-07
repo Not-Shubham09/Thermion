@@ -122,3 +122,33 @@ def test_system_status_endpoint():
 
     assert data["health_summary"] in ["HEALTHY", "WARNING", "ERROR"]
 
+
+def test_prediction_caching_and_singleton_performance():
+    from backend.services.prediction import PredictionService
+    service = PredictionService()
+
+    payload = {
+        "current": 4.5,
+        "voltage": 3.82,
+        "soc": 0.90,
+        "ambient_temp": 25.0,
+        "c_rate": 3.0,
+        "battery_type": "prismatic"
+    }
+
+    # Pass 1: Initial call (Cache miss)
+    res1 = service.predict_temperature(payload)
+    metrics1 = service.get_performance_metrics()
+    assert res1["status"] == "success"
+    assert len(res1["temp_distribution"]) == 75
+
+    # Pass 2: Second call with identical payload (Cache hit)
+    res2 = service.predict_temperature(payload)
+    metrics2 = service.get_performance_metrics()
+
+    assert res1["max_temp"] == res2["max_temp"]
+    assert res1["avg_temp"] == res2["avg_temp"]
+    assert len(res1["temp_distribution"]) == len(res2["temp_distribution"])
+    assert metrics2["cache_hit_count"] > metrics1["cache_hit_count"]
+
+
