@@ -35,10 +35,12 @@ export const DigitalTwinScene: React.FC = () => {
   return (
     <div className="relative w-full h-[calc(100vh-140px)] min-h-[680px] rounded-2xl overflow-hidden bg-[#09090b]">
       
-      {/* 3D Canvas */}
+      {/* Optimized R3F 3D Canvas */}
       <Canvas
         shadows
-        gl={{ antialias: true, alpha: false }}
+        dpr={[1, 1.5]}
+        performance={{ min: 0.5 }}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{ position: [4.8, 3.6, 5.0], fov: 45 }}
       >
         <color attach="background" args={['#09090b']} />
@@ -51,7 +53,7 @@ export const DigitalTwinScene: React.FC = () => {
           <DreiOrbitControls
             makeDefault
             enableDamping
-            dampingFactor={0.05}
+            dampingFactor={0.08}
             enableZoom={true}
             minDistance={2.0}
             maxDistance={12.0}

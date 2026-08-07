@@ -25,7 +25,9 @@ export const HeroScene: React.FC<HeroSceneProps> = ({
     <div className="absolute inset-0 z-0 overflow-hidden bg-[#09090b]">
       <Canvas
         shadows
-        gl={{ antialias: true, alpha: false }}
+        dpr={[1, 1.5]}
+        performance={{ min: 0.5 }}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{ position: [5.2, 3.2, 5.8], fov: 45 }}
       >
         <color attach="background" args={['#09090b']} />
@@ -38,7 +40,7 @@ export const HeroScene: React.FC<HeroSceneProps> = ({
           <DreiOrbitControls
             makeDefault
             enableDamping
-            dampingFactor={0.05}
+            dampingFactor={0.08}
             enableZoom={true}
             minDistance={2.5}
             maxDistance={12.0}
@@ -46,17 +48,17 @@ export const HeroScene: React.FC<HeroSceneProps> = ({
             minPolarAngle={Math.PI / 6}
           />
 
-          {/* Floating Atmospheric Dust Particles */}
+          {/* Floating Particles */}
           <AmbientParticles />
 
-          {/* 3D Electric Vehicle with Integrated Modular Battery Pack */}
+          {/* 3D EV Chassis & Modular Pack */}
           <ElectricVehicle
             coreTemp={coreTemp}
             selectedCellId={selectedCellId}
             onSelectCell={onSelectCell}
           />
 
-          {/* Postprocessing Pipeline */}
+          {/* Postprocessing Bloom & Vignette */}
           <HeroEffects />
         </Suspense>
       </Canvas>
