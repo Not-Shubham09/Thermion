@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Background } from '../components/layout/Background';
 import { Particles } from '../components/layout/Particles';
 import { Navbar } from '../components/layout/Navbar';
@@ -9,16 +9,23 @@ import { FadeSection } from '../components/ScrollStory/FadeSection';
 import { Parallax } from '../components/ScrollStory/Parallax';
 import { RevealSequence } from '../components/3d/Animation/RevealSequence';
 import { getRevealState } from '../components/3d/Animation/ScrollTimeline';
+import { DigitalTwinCanvas } from '../components/3d/DigitalTwinCanvas';
 import { Container } from '../components/ui/Container';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
-import { Cpu, ShieldCheck, Layers, Zap, Activity } from 'lucide-react';
+import { Cpu, ShieldCheck, Layers, Zap, Activity, Eye } from 'lucide-react';
 
 interface HomePageProps {
   onLaunchPlatform?: () => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
+  const [digitalTwinActive, setDigitalTwinActive] = useState<boolean>(false);
+
+  if (digitalTwinActive) {
+    return <DigitalTwinCanvas onBackToVehicle={() => setDigitalTwinActive(false)} />;
+  }
+
   return (
     <StoryController>
       {(scrollProgress) => {
@@ -34,14 +41,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
             {/* Fixed 3D R3F Canvas reacting to scroll progress & vehicle reveal */}
             <HeroCanvas scrollProgress={scrollProgress} fixedPosition={true} />
 
-            {/* Floating Transition Text Card during Step 8 Battery Reveal */}
+            {/* Floating Transition Text Card & "Explore Battery" CTA during Step 8 Battery Reveal */}
             <RevealSequence show={revealState.showTextCard} />
 
+            {revealState.showTextCard && (
+              <div className="fixed bottom-32 left-1/2 transform -translate-x-1/2 z-40">
+                <Button
+                  size="lg"
+                  variant="primary"
+                  icon={Eye}
+                  iconPosition="right"
+                  onClick={() => setDigitalTwinActive(true)}
+                  className="shadow-2xl shadow-cyan-500/40 animate-bounce"
+                >
+                  Explore Battery Digital Twin
+                </Button>
+              </div>
+            )}
+
             {/* Fixed Glass Navigation Bar */}
-            <Navbar onLaunch={onLaunchPlatform} />
+            <Navbar onLaunch={() => setDigitalTwinActive(true)} />
 
             {/* STAGE 1: Fullscreen Hero Section */}
-            <Hero scrollProgress={scrollProgress} onLaunch={onLaunchPlatform} />
+            <Hero scrollProgress={scrollProgress} onLaunch={() => setDigitalTwinActive(true)} />
 
             {/* STAGE 2: Technology & Physics Architecture */}
             <FadeSection id="technology" className="pt-32">
@@ -176,7 +198,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
                       variant="primary"
                       icon={Zap}
                       iconPosition="right"
-                      onClick={onLaunchPlatform}
+                      onClick={() => setDigitalTwinActive(true)}
                     >
                       LAUNCH THERMION PLATFORM
                     </Button>

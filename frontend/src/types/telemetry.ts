@@ -1,66 +1,103 @@
 export type CellGeometry = '18650_cylindrical' | 'prismatic' | 'pouch';
-
-export type CyclingPreset = 'normal' | 'fast_charge_4c' | 'high_drain' | 'thermal_stress';
+export type CyclingPreset =
+  | 'fast_charge_4c'
+  | 'high_drain'
+  | 'thermal_stress'
+  | 'normal'
+  | 'NOMINAL'
+  | 'FAST_CHARGE_4C'
+  | 'HIGH_DRAIN_5C'
+  | 'THERMAL_STRESS_6C';
 
 export type RiskLevel = 'SAFE' | 'WARNING' | 'CRITICAL';
 
 export interface TelemetryInput {
-  current: number;          // Amperes (e.g. 4.5)
-  voltage: number;          // Volts (e.g. 3.82)
-  soc: number;              // State of Charge 0.0 - 1.0 (e.g. 0.90 = 90%)
-  ambient_temp: number;     // Celsius (e.g. 25.0)
-  c_rate: number;           // C-rate (e.g. 3.0)
   battery_type: CellGeometry;
+  cell_geometry?: CellGeometry;
+  ambient_temp: number;
+  ambient_temp_c?: number;
+  current: number;
+  current_load_a?: number;
+  voltage: number;
+  voltage_v?: number;
+  coolant_flow_rate_h?: number;
+  c_rate: number;
+  soc: number;
+  preset?: CyclingPreset;
 }
 
 export interface VoxelNode {
+  id?: string;
   x: number;
   y: number;
   z: number;
-  temp: number;             // °C
+  temp: number;
+  temp_c?: number;
   isHotspot?: boolean;
 }
 
 export interface PredictionResponse {
-  max_temp: number;         // °C
-  avg_temp: number;         // °C
-  core_temp: number;        // PINN predicted internal core temp °C
-  surface_temp: number;     // Measured surface temp °C
-  temp_distribution: VoxelNode[];
-  status: string;
-  timestamp: string;
+  max_temp: number;
+  max_temp_c?: number;
+  avg_temp: number;
+  avg_temp_c?: number;
+  surface_temp: number;
+  surface_temp_c?: number;
+  core_temp: number;
+  pinn_core_temp_c?: number;
+  heat_flux_w_m2?: number;
+  physics_residual_norm?: number;
+  status?: string;
+  timestamp?: string;
+  temp_distribution?: VoxelNode[];
+  hotspots?: VoxelNode[];
+  voxel_grid?: VoxelNode[];
+  risk_level?: RiskLevel;
+  inference_time_ms?: number;
 }
 
 export interface SafetyAnalysisResponse {
+  overall_risk?: RiskLevel;
   risk_level: RiskLevel;
-  safety_status: string;
-  anomalies: string[];
+  safety_status?: RiskLevel | string;
+  thermal_runaway_probability?: number;
+  time_to_critical_sec?: number;
+  reasoning_summary?: string;
   recommended_action?: string;
-  timestamp: string;
+  timestamp?: string;
+  detected_anomalies?: string[];
+  anomalies: string[];
 }
 
 export interface RecommendationResponse {
-  recommended_c_rate: number;
-  cooling_action: string;
-  estimated_temp_decrease: number;
-  target_fan_h: number;     // W/m²K
-  active_mitigation: boolean;
+  cooling_flow_h_override?: number;
+  c_rate_limit_override?: number;
+  recommended_c_rate?: number;
+  target_fan_h?: number;
+  cooling_action?: string;
+  estimated_temp_decrease?: number;
+  action_summary?: string;
+  active_mitigation?: boolean | string;
 }
 
 export interface HealthResponse {
-  battery_id: string;
-  cumulative_cycles: number;
-  average_operating_temp: number;
-  state_of_health_pct: number;           // e.g. 88.4%
-  internal_resistance_growth: number;    // e.g. 1.12x
-  remaining_useful_life_cycles: number;  // e.g. 320 cycles
-  capacity_ah: number;                   // Ah remaining
-  nominal_capacity_ah: number;           // Original Ah
+  battery_id?: string;
+  soh_percentage?: number;
+  state_of_health_pct?: number;
+  cumulative_cycles?: number;
+  internal_resistance_growth?: number;
+  remaining_useful_life_cycles?: number;
+  capacity_ah?: number;
+  nominal_capacity_ah?: number;
+  average_operating_temp?: number;
+  estimated_remaining_cycles?: number;
+  capacity_fade_rate?: number;
+  internal_resistance_increase_pct?: number;
 }
 
 export interface HistoricalTelemetryPoint {
-  time: string;
   timestampMs: number;
+  time: string;
   current: number;
   voltage: number;
   soc: number;
@@ -74,9 +111,29 @@ export interface HistoricalTelemetryPoint {
 export interface ThermalAlertLog {
   id: string;
   timestamp: string;
-  risk_level: RiskLevel;
-  max_temp: number;
-  message: string;
+  cell_id?: string;
+  description?: string;
+  severity?: RiskLevel;
+  risk_level?: RiskLevel;
+  max_temp?: number;
+  message?: string;
   anomaly_coordinate?: string;
-  mitigation_applied: boolean;
+  mitigation_applied?: string | boolean;
+  active_mitigation?: boolean | string;
+}
+
+export interface TelemetryFrame {
+  timestamp: string;
+  packVoltage: number;
+  packCurrent: number;
+  powerKw: number;
+  cRate: number;
+  coolingFlowH: number;
+}
+
+export interface ModuleTelemetry {
+  moduleId: string;
+  avgTemp: number;
+  maxTemp: number;
+  minTemp: number;
 }
