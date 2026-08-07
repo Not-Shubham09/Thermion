@@ -185,12 +185,13 @@ def test_physics_validation_layer():
     resp = client.post("/api/v1/predict", json=p)
     assert resp.status_code in [400, 422]
 
-    # 5. Invalid Battery Geometry -> HTTP 400
+    # 5. Invalid Battery Geometry → HTTP 422 (Pydantic Literal constraint, stricter than physics validator's 400)
+    # After merging Shubham's schema (Literal battery_type), unknown types are caught at schema validation.
     p = base_payload.copy()
     p["battery_type"] = "flux_capacitor"
     resp = client.post("/api/v1/predict", json=p)
-    assert resp.status_code == 400
-    assert "Unsupported battery geometry" in resp.json()["message"]
+    assert resp.status_code in [400, 422]  # 422 from Pydantic Literal, 400 from PhysicsValidator
+
 
     # 6. Ambient Temperature above limits (120°C) -> HTTP 400
     p = base_payload.copy()

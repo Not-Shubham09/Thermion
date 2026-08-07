@@ -1,14 +1,11 @@
 version: '3.8'
 
 services:
-  # ----------------------------------------------------------------------------
-  # Database Service: PostgreSQL
-  # Holds thermal profiles, historical telemetry records, and safety logs.
-  # ----------------------------------------------------------------------------
+  # ── Database ──────────────────────────────────────────────────────────────
   db:
     image: postgres:15-alpine
     container_name: thermion_db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password_change_me}
@@ -18,55 +15,58 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d thermion_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-thermion_db}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 10s
 
-  # ----------------------------------------------------------------------------
-  # Backend Service: FastAPI App & AI Agent (Developer 2)
-  # Performs model inference, queries LLMs, and streams real-time telemetry.
-  # ----------------------------------------------------------------------------
+  # ── Backend — FastAPI + AI Inference ─────────────────────────────────────
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: thermion_backend
-    restart: always
+    restart: unless-stopped
     volumes:
-      - ./backend:/app
-      - ./ai/pretrained_models:/app/models
+      - ./backend:/app/backend
+      - ./shared:/app/shared
+      # AI model weights — Rajdeep places thermal_pino_latest.pt here
+      - ./ai/pretrained_models:/app/ai/pretrained_models:ro
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres_password_change_me}@db:5432/${POSTGRES_DB:-thermion_db}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - PRETRAINED_MODEL_PATH=ai/pretrained_models/thermal_pino_latest.pt
       - INFERENCE_DEVICE=cpu
+      - PYTHONPATH=/app
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
-  # ----------------------------------------------------------------------------
-  # Frontend Service: React App (Developer 3)
-  # Renders the telemetry dashboard, recharts, and Three.js 3D thermal cell.
-  # ----------------------------------------------------------------------------
+  # ── Frontend — React Dashboard ────────────────────────────────────────────
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: thermion_frontend
-    restart: always
+    restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     environment:
       - REACT_APP_API_URL=http://localhost:8000
       - REACT_APP_WS_URL=ws://localhost:8000/ws
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

@@ -1,0 +1,31 @@
+# Thermion AI Training — Python Dependencies
+# Rajdeep installs this on the training laptop.
+# Install with: pip install -r requirements.txt
+
+# ── PyTorch (GPU build for training) ─────────────────────────────────────────
+# For CUDA 12.1 — adjust index-url if using a different CUDA version
+torch==2.3.0
+torchvision==0.18.0
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+# ── Scientific Computing ──────────────────────────────────────────────────────
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+matplotlib==3.9.0
+plotly==5.22.0            # Interactive plots in Jupyter notebooks
+
+# ── Data Handling ─────────────────────────────────────────────────────────────
+h5py==3.11.0              # HDF5 dataset files
+scikit-learn==1.5.0       # Data splitting and preprocessing
+
+# ── Notebooks ─────────────────────────────────────────────────────────────────
+jupyter==1.0.0
+ipykernel==6.29.4
+
+# ── Experiment Tracking (optional but recommended) ────────────────────────────
+# wandb==0.17.0           # Uncomment if using Weights & Biases
+
+# ── Code Quality ──────────────────────────────────────────────────────────────
+black==24.4.2
+isort==5.13.2

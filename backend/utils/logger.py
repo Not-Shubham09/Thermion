@@ -1,8 +1,14 @@
 """
-Thermion Centralized Structured Logging Framework
+Thermion — Centralized Structured Logging Framework
 
 Provides structured console logging, log level configuration from settings,
 and consistent log formatters across all backend modules.
+
+Exports:
+    - setup_logging() — called once at app startup (Gautam's main.py)
+    - get_logger(name) — returns a named logger
+    - logger — pre-configured singleton for modules that do
+                `from backend.utils.logger import logger` (Shubham's convention)
 """
 
 import sys
@@ -13,7 +19,7 @@ from backend.config.settings import settings
 
 class ThermionFormatter(logging.Formatter):
     """
-    Custom log formatter ensuring consistent, timestamped, colored/structured output across modules.
+    Custom log formatter ensuring consistent, timestamped, structured output across modules.
     """
     fmt = "%(asctime)s | %(levelname)-8s | [%(name)s] | %(message)s"
     datefmt = "%Y-%m-%d %H:%M:%S"
@@ -26,6 +32,7 @@ class ThermionFormatter(logging.Formatter):
 def setup_logging(log_level: Optional[str] = None) -> None:
     """
     Initializes root logger handlers and sets log level according to configuration.
+    Called once at application startup in backend/main.py.
     """
     level_name = (log_level or settings.LOG_LEVEL).upper()
     level = getattr(logging, level_name, logging.INFO)
@@ -43,7 +50,7 @@ def setup_logging(log_level: Optional[str] = None) -> None:
 
     root_logger.addHandler(stream_handler)
 
-    # Reduce noisy third-party loggers if necessary
+    # Reduce noisy third-party loggers
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 
 
@@ -52,3 +59,8 @@ def get_logger(name: str) -> logging.Logger:
     Retrieves a named logger instance configured with application standards.
     """
     return logging.getLogger(name)
+
+
+# Pre-configured singleton — supports `from backend.utils.logger import logger`
+# convention used by Shubham's modules (routes.py, services).
+logger = get_logger("thermion")
