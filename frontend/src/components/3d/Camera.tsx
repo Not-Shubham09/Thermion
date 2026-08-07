@@ -1,42 +1,44 @@
-import React, { useRef, useEffect } from 'react';
-import { useThree, useFrame } from '@react-three/fiber';
+import React, { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
+import { useMouseParallax } from '../../hooks/useMouseParallax';
 
-export type CameraPresetView = 'PACK_OVERVIEW' | 'CELL_FOCUS' | 'CORE_SLICE' | 'COOLING_LOOP';
+export type CameraPresetView =
+  | 'HERO'
+  | 'VEHICLE'
+  | 'BATTERY'
+  | 'CELL'
+  | 'PACK_OVERVIEW'
+  | 'CELL_FOCUS'
+  | 'CORE_SLICE'
+  | 'COOLING_LOOP';
 
-interface CameraProps {
-  presetView: CameraPresetView;
-}
+export const Camera: React.FC = () => {
+  const cameraRef = useRef<THREE.PerspectiveCamera>(null);
+  const mouse = useMouseParallax();
 
-const PRESET_POSITIONS: Record<CameraPresetView, [number, number, number]> = {
-  PACK_OVERVIEW: [4.5, 3.8, 5.2],
-  CELL_FOCUS: [1.8, 1.2, 2.2],
-  CORE_SLICE: [0.0, 4.5, 0.1],
-  COOLING_LOOP: [3.5, 0.8, 4.0]
-};
+  useFrame(() => {
+    if (!cameraRef.current) return;
+    // Smooth lerp mouse parallax tilt
+    const targetX = 5.2 + mouse.x * 0.8;
+    const targetY = 3.2 + mouse.y * 0.5;
 
-const PRESET_TARGETS: Record<CameraPresetView, [number, number, number]> = {
-  PACK_OVERVIEW: [0, 0, 0],
-  CELL_FOCUS: [0.2, 0.2, 0.2],
-  CORE_SLICE: [0, 0, 0],
-  COOLING_LOOP: [0, -0.5, 0]
-};
-
-export const CameraController: React.FC<CameraProps> = ({ presetView }) => {
-  const { camera } = useThree();
-  const targetPosRef = useRef<THREE.Vector3>(new THREE.Vector3(...PRESET_POSITIONS[presetView]));
-
-  useEffect(() => {
-    const [x, y, z] = PRESET_POSITIONS[presetView] || PRESET_POSITIONS.PACK_OVERVIEW;
-    targetPosRef.current.set(x, y, z);
-  }, [presetView]);
-
-  useFrame((_, delta) => {
-    // Smooth lerp camera movement
-    camera.position.lerp(targetPosRef.current, delta * 3.0);
+    cameraRef.current.position.x = THREE.MathUtils.lerp(cameraRef.current.position.x, targetX, 0.05);
+    cameraRef.current.position.y = THREE.MathUtils.lerp(cameraRef.current.position.y, targetY, 0.05);
+    cameraRef.current.lookAt(0, 0.3, 0);
   });
 
-  return null;
+  return (
+    <PerspectiveCamera
+      ref={cameraRef}
+      makeDefault
+      position={[5.2, 3.2, 5.8]}
+      fov={45}
+      near={0.1}
+      far={100}
+    />
+  );
 };
 
-export default CameraController;
+export default Camera;
