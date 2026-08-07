@@ -33,7 +33,7 @@ class BatteryHealthAgent:
         return {
             "battery_id": battery_id,
             "state_of_health_pct": 100.0,
-            "internal_resistance_multiplier": 1.0,
+            "internal_resistance_growth": 1.0,
             "remaining_useful_life_cycles": 1000,
             "status": "placeholder"
         }

@@ -127,3 +127,17 @@ class TestApiPredictEndpoint:
 
         response = test_client.post("/api/v1/predict", json=payload)
         assert response.status_code == 422
+
+    def test_post_health_returns_valid_schema(self, test_client):
+        """QA-01: Validates that POST /health returns HTTP 200 with internal_resistance_growth schema field."""
+        payload = {
+            "battery_id": "cell_18650_001",
+            "cumulative_cycles": 450,
+            "average_operating_temp": 42.5,
+        }
+        response = test_client.post("/api/v1/health", json=payload)
+        assert response.status_code == 200
+        body = response.json()
+        assert "internal_resistance_growth" in body
+        assert body["internal_resistance_growth"] == 1.0
+

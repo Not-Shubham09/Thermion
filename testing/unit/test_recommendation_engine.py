@@ -96,3 +96,13 @@ class TestRecommendationEngine:
 
         assert rec["title"] == "Custom Isolation Alert"
         assert rec["priority"] == "CRITICAL"
+
+    def test_defensive_float_parsing_with_none_values(self):
+        """QA-02: Validates that None or invalid numeric values in prediction dict do not crash evaluators."""
+        prediction = {"max_temp": None, "ambient_temp": None, "c_rate": None, "current": "invalid"}
+        safety = {"safety_level": "NORMAL", "risk_score": 0.1}
+
+        rec = self.engine.get_recommendation(prediction, safety)
+        assert rec["title"] == "Battery is operating normally."
+        assert rec["priority"] == "LOW"
+

@@ -64,6 +64,16 @@ class RecommendationRule:
 from backend.interfaces.recommendation import IRecommendationEngine
 
 
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    """Safely parses input to float, falling back to default if None or invalid."""
+    if val is None:
+        return default
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return default
+
+
 class RecommendationEngine(IRecommendationEngine):
     """
     Rule-based recommendation engine implementing IRecommendationEngine.
@@ -205,7 +215,7 @@ class RecommendationEngine(IRecommendationEngine):
             description="Core temperature is at critical levels (≥55°C). Immediately disconnect charging power and initiate emergency cooling.",
             priority="CRITICAL",
             evaluator=lambda p, s: (
-                float(p.get("max_temp", 0)) >= 55.0
+                _safe_float(p.get("max_temp"), 0.0) >= 55.0
                 or s.get("safety_level") == "CRITICAL"
                 or s.get("risk_level") == "CRITICAL"
             ),
@@ -217,7 +227,7 @@ class RecommendationEngine(IRecommendationEngine):
             title="Move battery away from heat.",
             description="High ambient environment temperature (≥40°C) is impairing heat dissipation. Relocate battery or improve enclosure airflow.",
             priority="HIGH",
-            evaluator=lambda p, s: float(p.get("ambient_temp", 25)) >= 40.0,
+            evaluator=lambda p, s: _safe_float(p.get("ambient_temp"), 25.0) >= 40.0,
         )
 
         # Rule 3: Fast Charge Thermal Stress
@@ -227,8 +237,8 @@ class RecommendationEngine(IRecommendationEngine):
             description="High charging current / C-rate (>2.0C) is causing rapid internal thermal buildup. Throttle charging speed to prevent overheating.",
             priority="HIGH",
             evaluator=lambda p, s: (
-                (float(p.get("c_rate", 0)) >= 2.0 or float(p.get("current", 0)) >= 10.0)
-                and (s.get("safety_level") in ("WARNING", "CRITICAL") or float(p.get("max_temp", 0)) >= 42.0)
+                (_safe_float(p.get("c_rate"), 0.0) >= 2.0 or _safe_float(p.get("current"), 0.0) >= 10.0)
+                and (s.get("safety_level") in ("WARNING", "CRITICAL") or _safe_float(p.get("max_temp"), 0.0) >= 42.0)
             ),
         )
 
@@ -241,7 +251,7 @@ class RecommendationEngine(IRecommendationEngine):
             evaluator=lambda p, s: (
                 s.get("safety_level") == "WARNING"
                 or s.get("risk_level") == "WARNING"
-                or float(p.get("max_temp", 0)) >= 45.0
+                or _safe_float(p.get("max_temp"), 0.0) >= 45.0
             ),
         )
 
@@ -254,8 +264,8 @@ class RecommendationEngine(IRecommendationEngine):
             evaluator=lambda p, s: (
                 s.get("safety_level", "NORMAL") == "NORMAL"
                 and s.get("risk_level", "SAFE") in ("SAFE", "NORMAL")
-                and float(p.get("max_temp", 0)) < 42.0
-                and float(p.get("ambient_temp", 25)) < 40.0
+                and _safe_float(p.get("max_temp"), 0.0) < 42.0
+                and _safe_float(p.get("ambient_temp"), 25.0) < 40.0
             ),
         )
 
