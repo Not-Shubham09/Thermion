@@ -21,18 +21,21 @@ export interface TemperatureNode {
   temp: number; // Predicted temperature at node (°C)
 }
 
-// ── POST /api/v1/predict ──────────────────────────────────────────────────────
+// ── 1. Prediction Models ──────────────────────────────────────────────────────
 
-export interface PredictRequest {
+export interface PredictionRequest {
   current: number;          // Cell current (A)
   voltage: number;          // Cell terminal voltage (V)
   soc: number;              // State of Charge [0, 1]
   ambient_temp: number;     // Ambient temperature (°C)
   c_rate: number;           // Charge/discharge C-rate
   battery_type: BatteryType;
+  is_charging?: boolean;
 }
 
-export interface PredictResponse {
+export type PredictRequest = PredictionRequest;
+
+export interface PredictionResponse {
   max_temp: number;
   avg_temp: number;
   temp_distribution: TemperatureNode[];
@@ -40,7 +43,34 @@ export interface PredictResponse {
   inference_time_ms?: number;
 }
 
-// ── POST /api/v1/analysis ─────────────────────────────────────────────────────
+export type PredictResponse = PredictionResponse;
+
+// ── 2. Safety Agent Result ────────────────────────────────────────────────────
+
+export interface SafetyResult {
+  safety_level: "NORMAL" | "WARNING" | "CRITICAL";
+  risk_score: number;
+  reason: string;
+  action: string;
+}
+
+// ── 3. Recommendation Result ──────────────────────────────────────────────────
+
+export interface Recommendation {
+  title: string;
+  description: string;
+  priority: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+}
+
+// ── 4. Combined Response ─────────────────────────────────────────────────────
+
+export interface CombinedResponse {
+  prediction: PredictionResponse;
+  safety: SafetyResult;
+  recommendation: Recommendation;
+}
+
+// ── Legacy / Extended API Endpoint Types ─────────────────────────────────────
 
 export interface AnalysisRequest {
   max_temp: number;
@@ -49,15 +79,13 @@ export interface AnalysisRequest {
 }
 
 export interface AnalysisResponse {
-  risk_level: RiskLevel;
+  risk_level: RiskLevel | "NORMAL";
   safety_status: string;
   anomalies: string[];
 }
 
-// ── POST /api/v1/recommendation ──────────────────────────────────────────────
-
 export interface RecommendationRequest {
-  risk_level: RiskLevel;
+  risk_level: RiskLevel | "NORMAL";
   current: number;
   c_rate: number;
 }
@@ -67,9 +95,10 @@ export interface RecommendationResponse {
   cooling_action: string;
   estimated_temp_decrease: number;
   reasons: string[];
+  title?: string;
+  description?: string;
+  priority?: string;
 }
-
-// ── POST /api/v1/health ───────────────────────────────────────────────────────
 
 export interface HealthRequest {
   battery_id: string;
