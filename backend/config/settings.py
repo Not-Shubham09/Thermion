@@ -29,7 +29,21 @@ class Settings(BaseSettings):
     ENV: str = os.getenv("ENV", "development")
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 
+    # Battery Physics Limits
+    MIN_VOLTAGE: float = 2.5
+    MAX_VOLTAGE: float = 4.2
+    MIN_SOC: float = 0.0
+    MAX_SOC: float = 1.0
+    MIN_AMBIENT_TEMP: float = -20.0
+    MAX_AMBIENT_TEMP: float = 80.0
+    MIN_CURRENT: float = 0.0
+    MAX_CURRENT: float = 50.0
+    MIN_C_RATE: float = 0.0
+    MAX_C_RATE: float = 10.0
+    SUPPORTED_BATTERY_TYPES: List[str] = ["prismatic", "cylindrical", "18650"]
+
     model_config = SettingsConfigDict(case_sensitive=True)
+
 
 
 

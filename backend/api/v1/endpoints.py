@@ -23,6 +23,8 @@ from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
 from backend.services.system_status import SystemStatusService
+from backend.utils.physics_validation import PhysicsValidator
+from backend.utils.exceptions import ThermionBaseException
 
 router = APIRouter()
 
@@ -34,7 +36,6 @@ health_agent = BatteryHealthAgent()
 system_status_service = SystemStatusService()
 
 
-
 @router.post(
     "/predict",
     response_model=PredictResponse,
@@ -44,13 +45,19 @@ system_status_service = SystemStatusService()
 )
 def predict_temperature(payload: PredictRequest) -> PredictResponse:
     try:
-        result = prediction_service.predict_temperature(payload.model_dump())
+        telemetry = payload.model_dump()
+        # Enforce physical battery boundary limits prior to inference
+        PhysicsValidator.validate_predict_telemetry(telemetry)
+        result = prediction_service.predict_temperature(telemetry)
         return PredictResponse(**result)
+    except ThermionBaseException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Prediction error: {str(e)}"
         )
+
 
 
 @router.post(

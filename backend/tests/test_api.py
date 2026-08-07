@@ -152,3 +152,57 @@ def test_prediction_caching_and_singleton_performance():
     assert metrics2["cache_hit_count"] > metrics1["cache_hit_count"]
 
 
+def test_physics_validation_layer():
+    base_payload = {
+        "current": 4.5,
+        "voltage": 3.82,
+        "soc": 0.90,
+        "ambient_temp": 25.0,
+        "c_rate": 3.0,
+        "battery_type": "prismatic"
+    }
+
+    # 1. Valid payload succeeds (HTTP 200)
+    resp_valid = client.post("/api/v1/predict", json=base_payload)
+    assert resp_valid.status_code == 200
+
+    # 2. Voltage below minimum (1.5V) -> HTTP 400
+    p = base_payload.copy()
+    p["voltage"] = 1.5
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code == 400
+    assert resp.json()["error_code"] == "VALIDATION_ERROR"
+
+    # 3. Voltage above maximum (15.0V) -> HTTP 400
+    p = base_payload.copy()
+    p["voltage"] = 15.0
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code == 400
+
+    # 4. SOC below 0 (-0.2) -> HTTP 422 (Pydantic ge constraint) or 400
+    p = base_payload.copy()
+    p["soc"] = -0.2
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code in [400, 422]
+
+    # 5. Invalid Battery Geometry -> HTTP 400
+    p = base_payload.copy()
+    p["battery_type"] = "flux_capacitor"
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code == 400
+    assert "Unsupported battery geometry" in resp.json()["message"]
+
+    # 6. Ambient Temperature above limits (120°C) -> HTTP 400
+    p = base_payload.copy()
+    p["ambient_temp"] = 120.0
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code == 400
+
+    # 7. C-rate above limits (25C) -> HTTP 400
+    p = base_payload.copy()
+    p["c_rate"] = 25.0
+    resp = client.post("/api/v1/predict", json=p)
+    assert resp.status_code == 400
+
+
+
