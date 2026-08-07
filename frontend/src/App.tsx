@@ -6,7 +6,7 @@ import { PageTransition } from './components/layout/PageTransition';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { LoadingScreen } from './components/ui/LoadingScreen';
 import { HomePage } from './pages/HomePage';
-import { DashboardPage } from './pages/DashboardPage';
+import { DigitalTwinScene } from './components/3d/DigitalTwinScene';
 import { HealthDegradationView } from './components/HealthDegradationView';
 import { AlertHistoryModal } from './components/AlertHistoryModal';
 import { useTelemetry } from './hooks/useTelemetry';
@@ -16,24 +16,7 @@ export const App: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'home' | 'twin' | 'health' | 'alerts' | 'agents' | 'docs'>('home');
 
-  const {
-    geometry,
-    changeGeometry,
-    activePreset,
-    applyPreset,
-    isStreaming,
-    setIsStreaming,
-    input,
-    setInput,
-    prediction,
-    safety,
-    recommendation,
-    health,
-    history,
-    alertLogs,
-    mitigationActive,
-    activateMitigation
-  } = useTelemetry();
+  const { health, alertLogs } = useTelemetry();
 
   return (
     <div className="min-h-screen bg-[#09090b] text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-black">
@@ -65,18 +48,8 @@ export const App: React.FC = () => {
           )}
 
           {activeTab === 'twin' && (
-            <div className="max-w-[1800px] w-full mx-auto p-4 lg:p-8">
-              <DashboardPage
-                input={input}
-                onInputChange={setInput}
-                prediction={prediction}
-                safety={safety}
-                recommendation={recommendation}
-                geometry={geometry}
-                history={history}
-                mitigationActive={mitigationActive}
-                onActivateMitigation={activateMitigation}
-              />
+            <div className="max-w-[1800px] w-full mx-auto p-4 lg:p-6">
+              <DigitalTwinScene />
             </div>
           )}
 
