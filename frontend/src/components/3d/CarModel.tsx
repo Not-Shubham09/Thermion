@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useEffect } from 'react';
+import React, { useLayoutEffect, useRef, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -7,56 +7,62 @@ interface CarModelProps {
 }
 
 export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
-  const { scene } = useGLTF('/models/tesla_cybertruck.glb');
-  const groupRef = useRef<THREE.Group>(null);
+  const gltf = useGLTF('/models/tesla_cybertruck.glb');
 
-  // Configure shadow casting, receiving, and material properties
-  useEffect(() => {
-    if (!scene) return;
+  // Clone scene so every mount/render instance has an independent 3D graph
+  const clonedScene = useMemo(() => {
+    if (!gltf.scene) return null;
+    const cloned = gltf.scene.clone(true);
 
-    scene.traverse((child) => {
+    cloned.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
         if (mesh.material) {
-          const mat = mesh.material as THREE.MeshStandardMaterial;
+          const mat = (mesh.material as THREE.Material).clone();
           mat.needsUpdate = true;
-          // Enhance PBR reflections for glass and body parts
-          if (child.name.includes('Glass')) {
+
+          if (child.name.toLowerCase().includes('glass')) {
             mat.transparent = true;
-            mat.opacity = 0.65;
-            mat.roughness = 0.05;
-            mat.metalness = 0.9;
+            (mat as any).opacity = 0.7;
+            (mat as any).roughness = 0.05;
+            (mat as any).metalness = 0.9;
           }
+          mesh.material = mat;
         }
       }
     });
-  }, [scene]);
 
-  // Center and normalize scale based on bounding box
+    return cloned;
+  }, [gltf.scene]);
+
+  const groupRef = useRef<THREE.Group>(null);
+
+  // Auto-center and normalize scale based on bounding box
   useLayoutEffect(() => {
-    if (!scene) return;
+    if (!clonedScene) return;
 
-    const box = new THREE.Box3().setFromObject(scene);
+    const box = new THREE.Box3().setFromObject(clonedScene);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
 
-    // Scale to standard ~3.8 unit length in 3D scene space
     const maxDim = Math.max(size.x, size.y, size.z);
     const targetSize = 3.8;
     const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
 
-    scene.scale.setScalar(scaleFactor);
-    scene.position.x = -center.x * scaleFactor;
-    scene.position.y = -box.min.y * scaleFactor;
-    scene.position.z = -center.z * scaleFactor;
-  }, [scene]);
+    clonedScene.scale.setScalar(scaleFactor);
+    clonedScene.position.x = -center.x * scaleFactor;
+    clonedScene.position.y = -box.min.y * scaleFactor;
+    clonedScene.position.z = -center.z * scaleFactor;
+  }, [clonedScene]);
+
+  if (!clonedScene) return null;
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      <primitive object={scene} />
+      <primitive object={clonedScene} />
     </group>
   );
 };

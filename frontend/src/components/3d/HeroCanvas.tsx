@@ -13,7 +13,7 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ scrollProgress = 0, fixe
     <div
       className={`${
         fixedPosition
-          ? 'fixed inset-0 z-0 pointer-events-none'
+          ? 'fixed inset-0 z-0 pointer-events-auto'
           : 'w-full h-full min-h-[350px] sm:min-h-[450px] rounded-3xl overflow-hidden relative shadow-2xl shadow-cyan-500/10 border border-slate-200/80'
       } bg-[#f8fafc]`}
     >
