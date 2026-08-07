@@ -19,7 +19,7 @@ export const CanvasLoader: React.FC = () => {
         </div>
 
         <p className="text-xs text-slate-600 font-sans font-medium">
-          Loading 3D Cybertruck (Draco 4.58 MB)
+          Loading 3D Tesla Model 3 (GLTF 20.8 MB)
         </p>
 
         {/* Animated Progress Bar */}

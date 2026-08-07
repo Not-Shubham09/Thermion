@@ -1,13 +1,11 @@
 import React from 'react';
-import { EffectComposer, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Vignette, Bloom } from '@react-three/postprocessing';
 
-// Removed Bloom — on a bright white scene bloom is visually negligible but
-// costs a full additional render pass. Keeping only a very subtle Vignette
-// which is essentially free (single pass, no texture sampling).
 export const Effects: React.FC = () => {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <Vignette eskil={false} offset={0.3} darkness={0.25} />
+      <Bloom intensity={0.5} luminanceThreshold={0.85} luminanceSmoothing={0.3} />
+      <Vignette eskil={false} offset={0.35} darkness={0.6} />
     </EffectComposer>
   );
 };

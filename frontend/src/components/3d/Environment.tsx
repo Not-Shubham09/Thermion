@@ -1,18 +1,14 @@
 import React from 'react';
 import { Environment as DreiEnvironment } from '@react-three/drei';
 
-interface EnvironmentProps {
-  scrollProgress?: number;
-}
-
-export const Environment: React.FC<EnvironmentProps> = () => {
+export const Environment: React.FC = () => {
   return (
     <group>
       {/* City environment reflections for realistic metallic body paint */}
-      <DreiEnvironment preset="city" />
+      <DreiEnvironment preset="city" environmentIntensity={1.2} />
 
-      {/* Atmospheric subtle fog */}
-      <fog attach="fog" args={['#f8fafc', 12, 35]} />
+      {/* Atmospheric dark fog */}
+      <fog attach="fog" args={['#040507', 8, 30]} />
     </group>
   );
 };

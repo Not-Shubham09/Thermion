@@ -13,13 +13,13 @@ export const ScrollIndicator: React.FC = () => {
         window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' });
       }}
     >
-      <span className="text-[11px] font-mono uppercase tracking-widest text-slate-400 group-hover:text-cyan-600 transition-colors">
-        Scroll to Explore
+      <span className="text-[11px] font-mono uppercase tracking-widest text-slate-400 group-hover:text-cyan-400 transition-colors">
+        Scroll to Explore Keynote
       </span>
       <motion.div
         animate={{ y: [0, 6, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        className="p-2 rounded-full bg-white/80 border border-slate-200 shadow-sm text-slate-500 group-hover:text-cyan-600 group-hover:border-cyan-500/40 transition-colors"
+        className="p-2 rounded-full bg-[#0b1020]/80 border border-white/10 shadow-2xl text-slate-300 group-hover:text-cyan-400 group-hover:border-cyan-400/40 transition-colors"
       >
         <ChevronDown className="w-4 h-4" />
       </motion.div>

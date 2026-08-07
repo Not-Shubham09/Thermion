@@ -1,39 +1,35 @@
 import React from 'react';
 
-interface LightingProps {
-  scrollProgress?: number;
-}
-
-export const Lighting: React.FC<LightingProps> = () => {
+export const Lighting: React.FC = () => {
   return (
     <group>
       {/* Base Ambient Light */}
-      <ambientLight intensity={0.6} color="#ffffff" />
+      <ambientLight intensity={0.45} color="#0b1020" />
 
-      {/* Natural Sky/Ground Hemisphere Light */}
+      {/* Studio Hemisphere Light */}
       <hemisphereLight
-        args={['#f8fafc', '#0f172a', 0.8]}
+        args={['#06b6d4', '#040507', 0.8]}
         position={[0, 50, 0]}
       />
 
       {/* Key Studio Directional Light with Shadows */}
       <directionalLight
-        position={[8, 12, 6]}
-        intensity={1.5}
+        position={[8, 14, 6]}
+        intensity={2.8}
         color="#ffffff"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
-        shadow-camera-far={20}
-        shadow-camera-left={-6}
-        shadow-camera-right={6}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-6}
+        shadow-camera-far={25}
+        shadow-camera-left={-7}
+        shadow-camera-right={7}
+        shadow-camera-top={7}
+        shadow-camera-bottom={-7}
         shadow-bias={-0.0005}
       />
 
-      {/* Soft Blue Rim/Fill Light */}
-      <directionalLight position={[-6, 4, -5]} intensity={0.6} color="#38bdf8" />
+      {/* Electric Blue Rim Light */}
+      <directionalLight position={[-8, 6, -6]} intensity={3.0} color="#0070f3" />
     </group>
   );
 };

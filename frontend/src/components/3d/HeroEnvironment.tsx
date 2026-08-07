@@ -4,42 +4,40 @@ import { Environment as DreiEnvironment, ContactShadows } from '@react-three/dre
 export const HeroEnvironment: React.FC = () => {
   return (
     <group>
-      {/* Drei Studio Environment Reflection Mapping */}
-      <DreiEnvironment preset="city" environmentIntensity={0.5} />
+      {/* Drei Studio City Reflection Mapping */}
+      <DreiEnvironment preset="city" environmentIntensity={1.2} />
 
-      {/* Atmospheric Fog */}
-      <fog attach="fog" args={['#09090b', 12, 35]} />
+      {/* Volumetric Dark Luxury Fog */}
+      <fog attach="fog" args={['#040507', 8, 30]} />
 
-      {/* Soft Contact Shadows (frames={1} renders static shadow map once for max FPS) */}
+      {/* Soft Ground Contact Shadows */}
       <ContactShadows
-        position={[0, -1.05, 0]}
-        opacity={0.65}
-        scale={14}
-        blur={2.0}
-        far={5}
+        position={[0, -0.01, 0]}
+        opacity={0.8}
+        scale={16}
+        blur={1.8}
+        far={6}
         color="#000000"
         frames={1}
       />
 
-      {/* Dark Reflective Studio Floor Grid */}
-      <group position={[0, -1.06, 0]}>
+      {/* Glossy Black Reveal Stage Platform */}
+      <group position={[0, -0.02, 0]}>
         <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[60, 60]} />
           <meshStandardMaterial
-            color="#09090b"
-            roughness={0.25}
-            metalness={0.75}
-            envMapIntensity={0.5}
+            color="#04060a"
+            metalness={0.85}
+            roughness={0.15}
+            envMapIntensity={1.8}
           />
         </mesh>
 
-        {/* Outer Circular Accent Glow Rings */}
+        {/* Subtle Outer Cyan Accent Ring */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <ringGeometry args={[5.5, 5.55, 32]} />
-          <meshBasicMaterial color="#06b6d4" transparent opacity={0.3} />
+          <ringGeometry args={[5.5, 5.54, 64]} />
+          <meshBasicMaterial color="#06b6d4" transparent opacity={0.35} />
         </mesh>
-
-        <gridHelper args={[40, 40, '#06b6d4', '#1e293b']} position={[0, 0.02, 0]} />
       </group>
     </group>
   );

@@ -39,11 +39,11 @@ export const Button: React.FC<ButtonProps> = ({
     primary:
       'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold border border-cyan-400/40 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:brightness-110',
     secondary:
-      'bg-white text-slate-900 font-bold border border-slate-200/90 shadow-md hover:bg-slate-50 hover:border-cyan-500/40 hover:text-cyan-600',
+      'bg-[#0b1020] text-white font-bold border border-white/20 shadow-xl hover:border-cyan-400 hover:text-cyan-400 hover:shadow-cyan-500/20',
     glass:
-      'bg-white/80 backdrop-blur-md text-slate-900 font-semibold border border-slate-200 shadow-sm hover:bg-white hover:border-cyan-500/40 hover:text-cyan-600',
+      'bg-[#0b1020]/80 backdrop-blur-md text-white font-semibold border border-white/10 shadow-lg hover:bg-[#0b1020] hover:border-cyan-400/50 hover:text-cyan-400',
     ghost:
-      'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/80'
+      'bg-transparent text-slate-300 font-medium hover:text-white hover:bg-white/5'
   };
 
   const sizeStyles = {

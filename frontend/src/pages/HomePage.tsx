@@ -45,7 +45,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
         const revealState = getRevealState(scrollProgress);
 
         return (
-          <div className="relative w-full min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden selection:bg-cyan-500 selection:text-white">
+          <div className="relative w-full min-h-screen bg-[#040507] text-white overflow-x-hidden selection:bg-cyan-500 selection:text-white">
             
             {/* Background Light Gradients & Subtle Floating Particles */}
             <Background />
@@ -57,11 +57,11 @@ export const HomePage: React.FC<HomePageProps> = () => {
             {/* Scroll-driven stage UI panel — transitions text across all 4 scroll stages */}
             <ScrollStageUI scrollProgress={scrollProgress} />
 
-            {/* Floating Transition Text Card & "Explore Battery" CTA during Step 8 Battery Reveal */}
-            <RevealSequence show={revealState.showTextCard} />
+            {/* Floating Transition Text Card & "Explore Battery" CTA during Battery Reveal */}
+            <RevealSequence show={revealState.stageIndex >= 3} />
 
 
-            {revealState.showTextCard && (
+            {revealState.stageIndex >= 3 && (
               <div className="fixed bottom-32 left-1/2 transform -translate-x-1/2 z-40">
                 <Button
                   size="lg"
@@ -100,22 +100,22 @@ export const HomePage: React.FC<HomePageProps> = () => {
             <FadeSection id="technology" className="pt-32">
               <Container>
                 <div className="max-w-xl space-y-4">
-                  <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+                  <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
                     STAGE 02 // PHYSICS ARCHITECTURE
                   </span>
-                  <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-display uppercase tracking-tight">
                     PHYSICS-INFORMED NEURAL SOLVERS
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                  <p className="text-sm sm:text-base text-slate-300 font-sans font-medium leading-relaxed">
                     Thermion embeds non-linear transient heat equations directly into deep neural operators ($u_t - \alpha \nabla^2 u = q$). Reconstruct internal cell core thermal profiles in real-time.
                   </p>
                   <div className="pt-2">
                     <GlassCard variant="glow" className="!p-4 max-w-md">
                       <div className="flex items-center space-x-3 text-xs font-mono">
-                        <Cpu className="w-5 h-5 text-cyan-600" />
+                        <Cpu className="w-5 h-5 text-cyan-400" />
                         <div>
-                          <span className="font-bold text-slate-900 block">PyTorch PINN Engine</span>
-                          <span className="text-slate-500">Sub-10ms Inference Latency</span>
+                          <span className="font-bold text-white block">PyTorch PINN Engine</span>
+                          <span className="text-slate-400">Sub-10ms Inference Latency</span>
                         </div>
                       </div>
                     </GlassCard>
@@ -128,22 +128,22 @@ export const HomePage: React.FC<HomePageProps> = () => {
             <FadeSection id="prediction">
               <Container>
                 <div className="max-w-xl ml-auto space-y-4 text-right">
-                  <span className="text-xs font-mono font-bold text-blue-600 uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
+                  <span className="text-xs font-mono font-bold text-blue-400 uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
                     STAGE 03 // PREDICTIVE THERMOGRAPHY
                   </span>
-                  <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-display uppercase tracking-tight">
                     10-MINUTE HORIZON FORECASTING
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                  <p className="text-sm sm:text-base text-slate-300 font-sans font-medium leading-relaxed">
                     Predict localized hotspot formation before surface sensors register thermal shifts. Preemptively throttle charging c-rates and trigger convective cooling loops.
                   </p>
                   <div className="pt-2 flex justify-end">
                     <GlassCard variant="standard" className="!p-4 max-w-md text-left">
                       <div className="flex items-center space-x-3 text-xs font-mono">
-                        <Activity className="w-5 h-5 text-blue-600" />
+                        <Activity className="w-5 h-5 text-blue-400" />
                         <div>
-                          <span className="font-bold text-slate-900 block">Risk Score Index</span>
-                          <span className="text-emerald-600 font-bold">99.8% Prediction Accuracy</span>
+                          <span className="font-bold text-white block">Risk Score Index</span>
+                          <span className="text-emerald-400 font-bold">99.8% Prediction Accuracy</span>
                         </div>
                       </div>
                     </GlassCard>
@@ -157,22 +157,22 @@ export const HomePage: React.FC<HomePageProps> = () => {
               <Container>
                 <Parallax speed={-0.1}>
                   <div className="max-w-xl space-y-4">
-                    <span className="text-xs font-mono font-bold text-indigo-600 uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
+                    <span className="text-xs font-mono font-bold text-indigo-400 uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
                       STAGE 04 // 3D DIGITAL TWIN ENGINE
                     </span>
-                    <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                    <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-display uppercase tracking-tight">
                       HIGH-FIDELITY VOXEL MESH
                     </h2>
-                    <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                    <p className="text-sm sm:text-base text-slate-300 font-sans font-medium leading-relaxed">
                       Interactive 3D WebGL thermography mapping 125 internal spatial nodes per cell. Exploded pack disassembly, cooling channel fluid dynamics, and nickel busbar pulse streams.
                     </p>
                     <div className="pt-2">
                       <GlassCard variant="accent" className="!p-4 max-w-md">
                         <div className="flex items-center space-x-3 text-xs font-mono">
-                          <Layers className="w-5 h-5 text-indigo-600" />
+                          <Layers className="w-5 h-5 text-indigo-400" />
                           <div>
-                            <span className="font-bold text-slate-900 block">WebGL 60 FPS Renderer</span>
-                            <span className="text-slate-500">React Three Fiber & Drei</span>
+                            <span className="font-bold text-white block">WebGL 60 FPS Renderer</span>
+                            <span className="text-slate-400">React Three Fiber & Drei</span>
                           </div>
                         </div>
                       </GlassCard>
@@ -186,22 +186,22 @@ export const HomePage: React.FC<HomePageProps> = () => {
             <FadeSection id="intelligence">
               <Container>
                 <div className="max-w-xl ml-auto space-y-4 text-right">
-                  <span className="text-xs font-mono font-bold text-emerald-600 uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                  <span className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                     STAGE 05 // AUTONOMOUS SAFETY
                   </span>
-                  <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-display uppercase tracking-tight">
                     AGENTIC CLOSED-LOOP CONTROL
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                  <p className="text-sm sm:text-base text-slate-300 font-sans font-medium leading-relaxed">
                     Autonomous LLM safety agents analyze spatial temperature fields 24/7, executing closed-loop thermal mitigation overrides without human latency.
                   </p>
                   <div className="pt-2 flex justify-end">
                     <GlassCard variant="standard" className="!p-4 max-w-md text-left">
                       <div className="flex items-center space-x-3 text-xs font-mono">
-                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                        <ShieldCheck className="w-5 h-5 text-emerald-400" />
                         <div>
-                          <span className="font-bold text-slate-900 block">Zero Thermal Runaways</span>
-                          <span className="text-slate-500 font-semibold">Self-Healing Mitigation</span>
+                          <span className="font-bold text-white block">Zero Thermal Runaways</span>
+                          <span className="text-slate-400 font-semibold">Self-Healing Mitigation</span>
                         </div>
                       </div>
                     </GlassCard>
@@ -210,28 +210,36 @@ export const HomePage: React.FC<HomePageProps> = () => {
               </Container>
             </FadeSection>
 
-            {/* STAGE 6: Future Ready Mobility Platform */}
+            {/* SECTION 7: Reassembly & Final Hero Showcase */}
             <FadeSection id="platform" className="pb-32">
               <Container>
                 <div className="max-w-3xl mx-auto text-center space-y-6">
-                  <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-                    STAGE 06 // FUTURE READY PLATFORM
+                  <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+                    SECTION 07 // FULL REASSEMBLY & HERO SHOT
                   </span>
-                  <h2 className="text-4xl sm:text-6xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                  <h2 className="text-4xl sm:text-6xl font-extrabold text-white font-display uppercase tracking-tight">
                     THE FUTURE OF ELECTRIC MOBILITY
                   </h2>
-                  <p className="text-base sm:text-lg text-slate-600 font-sans font-medium leading-relaxed max-w-2xl mx-auto">
-                    Experience the full power of Thermion's 3D Battery Digital Twin and AI Mission Control platform today.
+                  <p className="text-base sm:text-lg text-slate-300 font-sans font-medium leading-relaxed max-w-2xl mx-auto">
+                    Explore the full power of Thermion's 3D Battery Digital Twin, Physics-Informed AI Solvers, and Autonomous Safety Control.
                   </p>
-                  <div className="pt-4 flex justify-center">
+                  <div className="pt-4 flex items-center justify-center space-x-4">
                     <Button
                       size="lg"
                       variant="primary"
                       icon={Zap}
                       iconPosition="right"
                       onClick={handleLaunchClick}
+                      className="shadow-2xl shadow-cyan-500/40"
                     >
-                      LAUNCH THERMION PLATFORM
+                      LAUNCH SIMULATION
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="secondary"
+                      onClick={() => setWizardOpen(true)}
+                    >
+                      REQUEST DEMO
                     </Button>
                   </div>
                 </div>

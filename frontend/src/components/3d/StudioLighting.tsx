@@ -8,7 +8,7 @@ interface StudioLightingProps {
 export const StudioLighting: React.FC<StudioLightingProps> = ({ scrollProgress = 0 }) => {
   return (
     <group>
-      <Lighting scrollProgress={scrollProgress} />
+      <Lighting />
 
       {/* Showroom Volumetric Soft Key Light */}
       <spotLight

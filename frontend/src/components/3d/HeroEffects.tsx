@@ -1,12 +1,12 @@
 import React from 'react';
-import { EffectComposer, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Vignette, Bloom, Noise } from '@react-three/postprocessing';
 
-// Removed Bloom — costs a full render pass with minimal visual gain on a bright scene.
-// Kept Vignette only: it runs as a single fullscreen shader with no extra FBO.
 export const HeroEffects: React.FC = () => {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <Vignette eskil={false} offset={0.3} darkness={0.5} />
+      <Bloom intensity={0.65} luminanceThreshold={0.82} luminanceSmoothing={0.3} />
+      <Vignette eskil={false} offset={0.35} darkness={0.65} />
+      <Noise opacity={0.025} />
     </EffectComposer>
   );
 };

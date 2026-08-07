@@ -16,9 +16,9 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    standard: 'bg-white/80 backdrop-blur-xl border border-slate-200/80 shadow-xl shadow-slate-200/40 text-slate-900',
-    glow: 'bg-white/90 backdrop-blur-xl border border-cyan-500/30 shadow-[0_10px_30px_rgba(6,182,212,0.12)] text-slate-900',
-    accent: 'bg-gradient-to-br from-white/90 to-slate-50/90 backdrop-blur-xl border border-slate-200 shadow-xl text-slate-900'
+    standard: 'bg-[#0b1020]/75 backdrop-blur-xl border border-white/10 shadow-2xl text-white',
+    glow: 'bg-[#0b1020]/85 backdrop-blur-xl border border-cyan-500/30 shadow-[0_10px_30px_rgba(6,182,212,0.2)] text-white',
+    accent: 'bg-gradient-to-br from-[#0b1020]/90 to-[#040507]/90 backdrop-blur-xl border border-white/10 shadow-2xl text-white'
   };
 
   return (

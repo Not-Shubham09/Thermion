@@ -21,45 +21,66 @@ interface Stage {
 
 const STAGES: Stage[] = [
   {
-    id: 'vehicle',
-    fromP: 0.18,
-    toP: 0.28,
-    badge: 'STAGE 01 // COMPLETE VEHICLE',
-    title: 'ELECTRIC VEHICLE',
-    subtitle: 'ENERGY INTELLIGENCE',
-    description: 'Explore the energy system inside the vehicle.',
+    id: 'mechanical',
+    fromP: 0.15,
+    toP: 0.30,
+    badge: 'SECTION 02 // MECHANICAL ARTICULATION',
+    title: 'DOORS & HOOD',
+    subtitle: 'OPENING',
+    description: 'Precision mechanical hinges open doors, hood, trunk, and mirrors smoothly.',
     icon: Zap,
   },
   {
-    id: 'architecture',
-    fromP: 0.28,
-    toP: 0.54,
-    badge: 'STAGE 02 // VEHICLE ARCHITECTURE',
-    title: 'VEHICLE',
-    subtitle: 'ARCHITECTURE',
-    description: 'Understanding structural layers and powertrain integration.',
+    id: 'disassembly',
+    fromP: 0.30,
+    toP: 0.45,
+    badge: 'SECTION 03 // SEQUENTIAL DISASSEMBLY',
+    title: 'ROOF LIFT &',
+    subtitle: 'INTERIOR',
+    description: 'Panoramic glass roof lifts, interior seats shift, and structural body panels decouple.',
     icon: Layers,
   },
   {
-    id: 'battery',
-    fromP: 0.54,
-    toP: 0.78,
-    badge: 'STAGE 03 // BATTERY SYSTEM',
-    title: 'BATTERY',
-    subtitle: 'SYSTEM',
-    description: 'High-voltage lithium-ion pack — the heart of the EV.',
+    id: 'underbody',
+    fromP: 0.45,
+    toP: 0.60,
+    badge: 'SECTION 04 // FITTED UNDERBODY BATTERY',
+    title: 'EXPOSED',
+    subtitle: 'BATTERY PACK',
+    description: 'Vehicle lifts slightly while high-voltage battery pack reveals itself directly underneath.',
     icon: Battery,
   },
   {
-    id: 'telemetry',
-    fromP: 0.78,
-    toP: 1.00,
-    badge: 'STAGE 04 // LIVE BATTERY TELEMETRY',
-    title: 'BATTERY',
-    subtitle: 'INTELLIGENCE',
-    description: 'Real-time monitoring of pack state, thermal profile, and health.',
+    id: 'cells',
+    fromP: 0.60,
+    toP: 0.75,
+    badge: 'SECTION 05 // CELL MODULES & FLOW',
+    title: '4680 CELLS &',
+    subtitle: 'COOLING FLOW',
+    description: 'Enclosure opens, 4680 cell modules separate, and liquid cooling channels emit electric blue flow.',
     icon: Activity,
     showTelemetry: true,
+  },
+  {
+    id: 'ai',
+    fromP: 0.75,
+    toP: 0.90,
+    badge: 'SECTION 06 // AGENTIC AI SYSTEM',
+    title: 'PINN NEURAL',
+    subtitle: 'SAFETY SOLVER',
+    description: 'Physics-Informed Neural Networks reconstruct internal core temperatures and forecast hotspots 10 min ahead.',
+    icon: Activity,
+    showTelemetry: true,
+  },
+  {
+    id: 'reassemble',
+    fromP: 0.90,
+    toP: 1.00,
+    badge: 'SECTION 07 // FULL REASSEMBLY',
+    title: 'THE FUTURE OF',
+    subtitle: 'MOBILITY',
+    description: 'Components return to position, doors close, and vehicle reassembles into the heroic Tesla Model 3.',
+    icon: Zap,
   }
 ];
 
@@ -88,24 +109,24 @@ export const ScrollStageUI: React.FC<ScrollStageUIProps> = ({ scrollProgress }) 
           className="space-y-4"
         >
           {/* Stage Badge */}
-          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-mono font-bold text-cyan-600 uppercase tracking-widest">
-            <activeStage.icon className="w-3 h-3" />
+          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
+            <activeStage.icon className="w-3 h-3 text-cyan-400" />
             <span>{activeStage.badge}</span>
           </div>
 
           {/* Headline */}
           <div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 font-display tracking-tight uppercase leading-[1.05]">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-display tracking-tight uppercase leading-[1.05]">
               {activeStage.title}
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-400">
                 {activeStage.subtitle}
               </span>
             </h2>
           </div>
 
           {/* Description */}
-          <p className="text-slate-600 text-sm leading-relaxed font-sans font-medium max-w-[280px]">
+          <p className="text-slate-300 text-sm leading-relaxed font-sans font-medium max-w-[280px]">
             {activeStage.description}
           </p>
 
@@ -115,12 +136,12 @@ export const ScrollStageUI: React.FC<ScrollStageUIProps> = ({ scrollProgress }) 
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, ...spring }}
-              className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-4 shadow-lg space-y-3"
+              className="bg-[#0b1020]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-4 shadow-2xl space-y-3"
             >
               {/* Header */}
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest">BATTERY STATUS</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">BATTERY STATUS</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               </div>
 
               {/* Telemetry Grid */}
@@ -135,13 +156,13 @@ export const ScrollStageUI: React.FC<ScrollStageUIProps> = ({ scrollProgress }) 
                 ].map(({ label, value }) => (
                   <div key={label} className="space-y-0.5">
                     <span className="text-[9px] font-mono text-slate-400 uppercase tracking-widest block">{label}</span>
-                    <span className="text-xs font-bold font-mono text-slate-900">{value}</span>
+                    <span className="text-xs font-bold font-mono text-white">{value}</span>
                   </div>
                 ))}
               </div>
 
               {/* Cooling status */}
-              <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[9px] font-mono text-slate-500">
+              <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[9px] font-mono text-slate-400">
                 <span>COOLING: {t.coolingStatus}</span>
                 <span>LOAD: {t.vehicleLoad}</span>
               </div>

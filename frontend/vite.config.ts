@@ -13,6 +13,7 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
     host: true, // Exposes server on all local network interfaces (0.0.0.0)
+    allowedHosts: true, // Allows external tunnel hosts (lhr.life, loca.lt, etc.)
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
