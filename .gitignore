@@ -1,0 +1,115 @@
+# ==============================================================================
+# Git Ignore Configuration - Thermion Multi-Developer Project
+# ==============================================================================
+
+# OS Metadata
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs and Editors
+# ------------------------------------------------------------------------------
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*~
+.project
+.pydevproject
+.settings/
+
+# Python & AI Training
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebooks & Tensorboard
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+*.tfevents.*
+lightning_logs/
+runs/
+
+# Large Datasets & Machine Learning Checkpoints
+# ------------------------------------------------------------------------------
+# We exclude actual datasets, check-pointed weights, and model files.
+# Small mock datasets can be bypassed in demo_assets or specified folders.
+ai/datasets/*.csv
+ai/datasets/*.json
+ai/datasets/*.hdf5
+ai/datasets/*.mat
+ai/datasets/*.npz
+ai/datasets/*.npy
+ai/checkpoints/*.pt
+ai/checkpoints/*.pth
+ai/checkpoints/*.ckpt
+ai/checkpoints/*.h5
+ai/pretrained_models/*.pt
+ai/pretrained_models/*.pth
+
+# Keep structural READMEs intact inside dataset/checkpoint dirs
+!ai/datasets/README.md
+!ai/checkpoints/README.md
+!ai/pretrained_models/README.md
+
+
+# Frontend (Node / React)
+# ------------------------------------------------------------------------------
+frontend/node_modules/
+frontend/jspm_packages/
+frontend/web-folders/
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/out/
+frontend/.docusaurus/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# Docker Logs & Files
+# ------------------------------------------------------------------------------
+*.log
+docker-compose.override.yml
