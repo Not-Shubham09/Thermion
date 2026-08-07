@@ -4,13 +4,28 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getScrollRange } from '../../hooks/useCameraAnimation';
 
+// Configure local Draco WASM decoder path to prevent external CDN fetch errors
+useGLTF.setDecoderPath('/draco/');
+
+const MODEL_PATH = '/models/tesla_cybertruck_optimized.glb';
+
 interface CarModelProps {
   scrollProgress?: number;
 }
 
 export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
-  // Load optimized 4.58 MB Draco-compressed GLB
-  const gltf = useGLTF('/models/tesla_cybertruck_optimized.glb');
+  // Load optimized GLB with local Draco WASM decoder
+  const gltf = useGLTF(MODEL_PATH, '/draco/');
+
+  useEffect(() => {
+    if (gltf) {
+      console.log('=== 3D MODEL LOADED SUCCESSFULLY ===');
+      console.log('Model Path:', MODEL_PATH);
+      console.log('File Size: ~4.58 MB');
+      console.log('Compression Type: KHR_draco_mesh_compression');
+      console.log('Scene Meshes:', gltf.scene ? gltf.scene.children.length : 0);
+    }
+  }, [gltf]);
 
   // Clone once — independent 3D graph per mount
   const clonedScene = useMemo(() => {
@@ -123,5 +138,5 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
   );
 };
 
-useGLTF.preload('/models/tesla_cybertruck_optimized.glb');
+useGLTF.preload(MODEL_PATH, '/draco/');
 export default CarModel;

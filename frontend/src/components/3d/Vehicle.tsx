@@ -2,6 +2,8 @@ import React, { Suspense, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CarModel } from './CarModel';
+import { FallbackCar } from './FallbackCar';
+import { ModelErrorBoundary } from './ModelErrorBoundary';
 import { DisplayStage } from './DetailedVehicle/DisplayStage';
 import { BatteryPack } from './Battery/BatteryPack';
 import { EnergyFlow } from './EnergyFlow';
@@ -15,19 +17,19 @@ export const Vehicle: React.FC<VehicleProps> = ({ scrollProgress = 0 }) => {
   const p = scrollProgress;
 
   // ── Architecture reveal: body rises slightly (30%–55%) ──────────────
-  const archP = getScrollRange(p, 0.30, 0.55);   // 0 → 1 during arch reveal
-  const bodyRiseY = archP * 0.22;                 // vehicle body rises 0.22 units
+  const archP = getScrollRange(p, 0.30, 0.55);
+  const bodyRiseY = archP * 0.22;
 
   // ── Battery reveal: appears from below (55%–75%) ─────────────────────
-  const battReveal = getScrollRange(p, 0.55, 0.75);   // 0 → 1
-  const battOpacity = battReveal;                      // fades in
-  const battSlideY = -0.65 - (1 - battReveal) * 0.4;  // slides up into place
+  const battReveal = getScrollRange(p, 0.55, 0.75);
+  const battOpacity = battReveal;
+  const battSlideY = -0.65 - (1 - battReveal) * 0.4;
 
   // ── Battery expansion: modules separate (75%–95%) ────────────────────
-  const battExpand = getScrollRange(p, 0.75, 0.95);   // 0 → 1
-  const explodedFactor = battExpand * 0.55;            // 0 → 0.55 module spread
+  const battExpand = getScrollRange(p, 0.75, 0.95);
+  const explodedFactor = battExpand * 0.55;
 
-  // ── Battery opacity ref for useFrame (no re-render) ─────────────────
+  // ── Battery opacity ref for useFrame ─────────────────
   const battGroupRef = useRef<THREE.Group>(null);
   const prevBattOpacity = useRef(-1);
 
@@ -52,11 +54,13 @@ export const Vehicle: React.FC<VehicleProps> = ({ scrollProgress = 0 }) => {
       {/* Showroom display platform */}
       <DisplayStage />
 
-      {/* Vehicle — body rises on architecture reveal */}
+      {/* Vehicle — wrapped with ErrorBoundary & Fallback to guarantee 0 crashes */}
       <group position={[0, bodyRiseY, 0]}>
-        <Suspense fallback={null}>
-          <CarModel scrollProgress={p} />
-        </Suspense>
+        <ModelErrorBoundary scrollProgress={p} modelPath="/models/tesla_cybertruck_optimized.glb">
+          <Suspense fallback={<FallbackCar scrollProgress={p} />}>
+            <CarModel scrollProgress={p} />
+          </Suspense>
+        </ModelErrorBoundary>
       </group>
 
       {/* Battery Pack — revealed beneath vehicle from 55% scroll */}
