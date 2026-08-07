@@ -6,7 +6,7 @@ import { PageTransition } from './components/layout/PageTransition';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { LoadingScreen } from './components/ui/LoadingScreen';
 import { HomePage } from './pages/HomePage';
-import { DigitalTwinScene } from './components/3d/DigitalTwinScene';
+import { MissionControlPage } from './pages/MissionControlPage';
 import { HealthDegradationView } from './components/HealthDegradationView';
 import { AlertHistoryModal } from './components/AlertHistoryModal';
 import { useTelemetry } from './hooks/useTelemetry';
@@ -14,7 +14,7 @@ import { useTelemetry } from './hooks/useTelemetry';
 export const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'home' | 'twin' | 'health' | 'alerts' | 'agents' | 'docs'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'mission' | 'twin' | 'health' | 'alerts' | 'agents' | 'docs'>('home');
 
   const { health, alertLogs } = useTelemetry();
 
@@ -44,13 +44,11 @@ export const App: React.FC = () => {
       <main className="flex-1 w-full">
         <PageTransition key={activeTab}>
           {activeTab === 'home' && (
-            <HomePage onLaunchPlatform={() => setActiveTab('twin')} />
+            <HomePage onLaunchPlatform={() => setActiveTab('mission')} />
           )}
 
-          {activeTab === 'twin' && (
-            <div className="max-w-[1800px] w-full mx-auto p-4 lg:p-6">
-              <DigitalTwinScene />
-            </div>
+          {(activeTab === 'mission' || activeTab === 'twin') && (
+            <MissionControlPage />
           )}
 
           {activeTab === 'health' && (
