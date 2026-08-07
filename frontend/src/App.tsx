@@ -19,7 +19,7 @@ export const App: React.FC = () => {
   const { health, alertLogs } = useTelemetry();
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-black">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
       
       {/* Telemetry Boot Loader Sequence */}
       {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
@@ -31,6 +31,7 @@ export const App: React.FC = () => {
       <Navbar
         onToggleSidebar={() => setSidebarOpen(true)}
         onNavigate={(tab) => setActiveTab(tab as any)}
+        onLaunchPlatform={() => setActiveTab('mission')}
       />
 
       {/* Slide-out Navigation Drawer */}
@@ -65,16 +66,16 @@ export const App: React.FC = () => {
 
           {activeTab === 'docs' && (
             <div className="max-w-5xl w-full mx-auto p-8 font-mono text-sm space-y-6">
-              <h1 className="text-3xl font-extrabold text-white font-display uppercase tracking-wider">
+              <h1 className="text-3xl font-extrabold text-slate-900 font-display uppercase tracking-wider">
                 THERMION STARTUP ENGINEERING HANDBOOK
               </h1>
-              <p className="text-slate-400">
+              <p className="text-slate-600">
                 Single source of truth for the Thermion Autonomous Battery Intelligence Ecosystem.
               </p>
               <div className="p-6 rounded-2xl glass-panel space-y-3">
-                <p className="text-cyan-400 font-bold">• AI Core: PyTorch PINN / PINO heat solvers</p>
-                <p className="text-amber-400 font-bold">• Backend: FastAPI inference & WebSockets streaming</p>
-                <p className="text-emerald-400 font-bold">• Frontend: React 18, Vite, Three.js & Framer Motion</p>
+                <p className="text-cyan-600 font-bold">• AI Core: PyTorch PINN / PINO heat solvers</p>
+                <p className="text-amber-600 font-bold">• Backend: FastAPI inference & WebSockets streaming</p>
+                <p className="text-emerald-600 font-bold">• Frontend: React 18, Vite, Three.js & Framer Motion</p>
               </div>
             </div>
           )}

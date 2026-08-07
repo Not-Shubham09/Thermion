@@ -11,7 +11,8 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    host: true,
+    strictPort: true,
+    host: true, // Exposes server on all local network interfaces (0.0.0.0)
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

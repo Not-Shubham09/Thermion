@@ -23,21 +23,21 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const variantStyles = {
     primary:
-      'bg-cyan-500 text-black font-bold border border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:bg-cyan-400 hover:shadow-[0_0_30px_rgba(6,182,212,0.7)]',
+      'bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold border border-cyan-400/50 shadow-lg shadow-cyan-500/25 hover:shadow-xl hover:shadow-cyan-500/40 hover:brightness-110',
     secondary:
-      'bg-amber-500 text-black font-bold border border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:bg-amber-400 hover:shadow-[0_0_30px_rgba(245,158,11,0.7)]',
+      'bg-white text-slate-900 font-bold border border-slate-200/90 shadow-md hover:bg-slate-50 hover:border-cyan-500/40 hover:text-cyan-600',
     glass:
-      'bg-space-900/80 text-white font-semibold border border-white/15 backdrop-blur-md shadow-lg hover:border-cyan-500/50 hover:bg-cyan-500/10 hover:text-cyan-300',
+      'bg-white/80 text-slate-900 font-semibold border border-slate-200 backdrop-blur-md shadow-md hover:bg-white hover:border-cyan-500/40 hover:text-cyan-600',
     danger:
-      'bg-red-600 text-white font-bold border border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:bg-red-500 hover:shadow-[0_0_30px_rgba(239,68,68,0.7)]',
+      'bg-red-600 text-white font-bold border border-red-500 shadow-md hover:bg-red-500',
     ghost:
-      'bg-transparent text-slate-300 font-medium hover:text-white hover:bg-white/5'
+      'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100'
   };
 
   const sizeStyles = {
-    sm: 'px-3 py-1.5 text-xs rounded-xl space-x-1.5',
-    md: 'px-5 py-2.5 text-sm rounded-xl space-x-2',
-    lg: 'px-7 py-3.5 text-base rounded-2xl space-x-2.5'
+    sm: 'px-4 py-2 text-xs rounded-xl space-x-1.5',
+    md: 'px-6 py-3 text-sm rounded-xl space-x-2',
+    lg: 'px-8 py-4 text-base rounded-2xl space-x-2.5'
   };
 
   return (

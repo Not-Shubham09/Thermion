@@ -16,10 +16,10 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    standard: 'bg-[#18181b]/70 backdrop-blur-xl border border-white/10 shadow-2xl',
-    glow: 'bg-[#18181b]/80 backdrop-blur-xl border border-cyan-500/30 shadow-[0_0_25px_rgba(6,182,212,0.15)]',
-    warning: 'bg-[#18181b]/85 backdrop-blur-xl border border-amber-500/40 shadow-[0_0_30px_rgba(245,158,11,0.2)]',
-    critical: 'bg-[#18181b]/90 backdrop-blur-xl border border-red-500/50 shadow-[0_0_35px_rgba(239,68,68,0.25)]'
+    standard: 'bg-white/80 backdrop-blur-xl border border-slate-200/80 shadow-xl shadow-slate-200/40 text-slate-900',
+    glow: 'bg-white/90 backdrop-blur-xl border border-cyan-500/30 shadow-[0_10px_30px_rgba(6,182,212,0.15)] text-slate-900',
+    warning: 'bg-white/90 backdrop-blur-xl border border-amber-500/40 shadow-[0_10px_30px_rgba(245,158,11,0.15)] text-slate-900',
+    critical: 'bg-white/90 backdrop-blur-xl border border-red-500/50 shadow-[0_10px_30px_rgba(239,68,68,0.15)] text-slate-900'
   };
 
   return (
