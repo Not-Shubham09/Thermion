@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useMemo, useEffect } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getScrollRange } from '../../hooks/useCameraAnimation';
 
 interface CarModelProps {
   scrollProgress?: number;
@@ -20,7 +21,7 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.castShadow = true;
-        mesh.receiveShadow = false; // Don't receive — only cast, saves shadow pass
+        mesh.receiveShadow = false;
         mesh.frustumCulled = true;
 
         if (mesh.material) {
@@ -42,7 +43,7 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
     return cloned;
   }, [gltf.scene]);
 
-  // Pre-collect body/glass meshes for O(n) indexed per-frame updates instead of traverse()
+  // Pre-collect body/glass meshes — avoids traverse() inside useFrame
   const bodyMeshes = useRef<THREE.Mesh[]>([]);
   const glassMeshes = useRef<THREE.Mesh[]>([]);
 
@@ -65,7 +66,7 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
 
   const groupRef = useRef<THREE.Group>(null);
 
-  // Auto-center & normalize scale — runs once after scene clone
+  // Auto-center & normalize scale — runs once
   useLayoutEffect(() => {
     if (!clonedScene) return;
     const box = new THREE.Box3().setFromObject(clonedScene);
@@ -77,8 +78,7 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
     clonedScene.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
   }, [clonedScene]);
 
-  // Ref-cached previous values to avoid redundant material writes
-  const prevExplode = useRef(0);
+  // Ref-cached previous values to avoid redundant GPU material uploads
   const prevOpacity = useRef(1);
 
   useFrame((state) => {
@@ -86,38 +86,30 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
     const t = state.clock.getElapsedTime();
     const p = scrollProgress;
 
-    // 1. Subtle float (no rotation — avoid per-frame world matrix dirty for all children)
+    // 1. Subtle float
     groupRef.current.position.y = Math.sin(t * 1.1) * 0.04;
 
-    // 2. Gentle Y-rotation tied to scroll (write directly, no setState)
-    groupRef.current.rotation.y = Math.sin(p * Math.PI * 0.5) * 0.15;
+    // 2. Very gentle Y rotation (scroll parallax)
+    groupRef.current.rotation.y = Math.sin(p * Math.PI * 0.5) * 0.12;
 
-    // 3. Exploded architecture offset (35%–60%)
-    let explode = 0;
-    if (p >= 0.35 && p <= 0.60) {
-      explode = Math.sin(((p - 0.35) / 0.25) * Math.PI) * 0.3;
-    }
-
-    // 4. Body transparency for underbody reveal (60%–85%)
+    // 3. Body transparency for underbody reveal (55%–75%)
     let opacity = 1.0;
-    if (p > 0.60) {
-      opacity = Math.max(0.22, 1.0 - ((p - 0.60) / 0.25));
+    if (p > 0.55) {
+      opacity = Math.max(0.18, 1.0 - getScrollRange(p, 0.55, 0.75) * 0.82);
     }
 
-    // Only write to materials when values actually change (avoid GPU uniform uploads every frame)
-    if (Math.abs(explode - prevExplode.current) > 0.002) {
-      prevExplode.current = explode;
-      bodyMeshes.current.forEach(m => { m.position.y = explode * 0.35; });
-      glassMeshes.current.forEach(m => { m.position.y = explode * 0.55; });
-    }
-
-    if (Math.abs(opacity - prevOpacity.current) > 0.005) {
+    if (Math.abs(opacity - prevOpacity.current) > 0.008) {
       prevOpacity.current = opacity;
       bodyMeshes.current.forEach(m => {
-        if (m.material) (m.material as any).opacity = opacity;
+        if (m.material) {
+          (m.material as any).opacity = opacity;
+          (m.material as any).transparent = opacity < 1;
+        }
       });
       glassMeshes.current.forEach(m => {
-        if (m.material) (m.material as any).opacity = Math.min(0.72, opacity);
+        if (m.material) {
+          (m.material as any).opacity = Math.min(0.72, opacity);
+        }
       });
     }
   });
@@ -131,6 +123,5 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
   );
 };
 
-// Preload so asset starts fetching immediately on module import
 useGLTF.preload('/models/tesla_cybertruck_optimized.glb');
 export default CarModel;

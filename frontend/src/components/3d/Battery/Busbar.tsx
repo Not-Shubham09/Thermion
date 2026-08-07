@@ -1,6 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+
+// Pre-allocated color object — never allocates inside useFrame
+const EMISSIVE_COLOR = new THREE.Color('#06b6d4');
 
 interface BusbarProps {
   explodedOffsetY?: number;
@@ -14,7 +17,7 @@ export const Busbar: React.FC<BusbarProps> = ({ explodedOffsetY = 0, wireframe =
     if (!meshRef.current) return;
     const mat = meshRef.current.material as THREE.MeshStandardMaterial;
     if (mat) {
-      mat.emissive = new THREE.Color('#06b6d4');
+      mat.emissive.copy(EMISSIVE_COLOR);
       mat.emissiveIntensity = 0.2 + Math.sin(state.clock.getElapsedTime() * 3) * 0.15;
     }
   });

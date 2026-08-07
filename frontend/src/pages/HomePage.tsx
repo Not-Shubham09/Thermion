@@ -15,6 +15,8 @@ import { Container } from '../components/ui/Container';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
 import { Cpu, ShieldCheck, Layers, Zap, Activity, Eye, Sliders } from 'lucide-react';
+import { ScrollStageUI } from '../components/layout/ScrollStageUI';
+
 
 interface HomePageProps {
   onLaunchPlatform?: () => void;
@@ -52,8 +54,12 @@ export const HomePage: React.FC<HomePageProps> = () => {
             {/* Fixed 3D R3F Canvas reacting to scroll progress & vehicle reveal */}
             <HeroCanvas scrollProgress={scrollProgress} fixedPosition={true} />
 
+            {/* Scroll-driven stage UI panel — transitions text across all 4 scroll stages */}
+            <ScrollStageUI scrollProgress={scrollProgress} />
+
             {/* Floating Transition Text Card & "Explore Battery" CTA during Step 8 Battery Reveal */}
             <RevealSequence show={revealState.showTextCard} />
+
 
             {revealState.showTextCard && (
               <div className="fixed bottom-32 left-1/2 transform -translate-x-1/2 z-40">
