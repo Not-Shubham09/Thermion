@@ -7,10 +7,12 @@ import { HeroCanvas } from '../components/3d/HeroCanvas';
 import { StoryController } from '../components/ScrollStory/StoryController';
 import { FadeSection } from '../components/ScrollStory/FadeSection';
 import { Parallax } from '../components/ScrollStory/Parallax';
+import { RevealSequence } from '../components/3d/Animation/RevealSequence';
+import { getRevealState } from '../components/3d/Animation/ScrollTimeline';
 import { Container } from '../components/ui/Container';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
-import { Cpu, ShieldCheck, Layers, Flame, Zap, ArrowRight, Activity, Database } from 'lucide-react';
+import { Cpu, ShieldCheck, Layers, Zap, Activity } from 'lucide-react';
 
 interface HomePageProps {
   onLaunchPlatform?: () => void;
@@ -19,166 +21,173 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
   return (
     <StoryController>
-      {(scrollProgress) => (
-        <div className="relative w-full min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden selection:bg-cyan-500 selection:text-white">
-          
-          {/* Background Light Gradients & Subtle Floating Particles */}
-          <Background />
-          <Particles />
+      {(scrollProgress) => {
+        const revealState = getRevealState(scrollProgress);
 
-          {/* Fixed 3D R3F Canvas reacting to scroll progress */}
-          <HeroCanvas scrollProgress={scrollProgress} fixedPosition={true} />
+        return (
+          <div className="relative w-full min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden selection:bg-cyan-500 selection:text-white">
+            
+            {/* Background Light Gradients & Subtle Floating Particles */}
+            <Background />
+            <Particles />
 
-          {/* Fixed Glass Navigation Bar */}
-          <Navbar onLaunch={onLaunchPlatform} />
+            {/* Fixed 3D R3F Canvas reacting to scroll progress & vehicle reveal */}
+            <HeroCanvas scrollProgress={scrollProgress} fixedPosition={true} />
 
-          {/* STAGE 1: Fullscreen Hero Section */}
-          <Hero scrollProgress={scrollProgress} onLaunch={onLaunchPlatform} />
+            {/* Floating Transition Text Card during Step 8 Battery Reveal */}
+            <RevealSequence show={revealState.showTextCard} />
 
-          {/* STAGE 2: Technology & Physics Architecture */}
-          <FadeSection id="technology" className="pt-32">
-            <Container>
-              <div className="max-w-xl space-y-4">
-                <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-                  STAGE 02 // PHYSICS ARCHITECTURE
-                </span>
-                <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
-                  PHYSICS-INFORMED NEURAL SOLVERS
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
-                  Thermion embeds non-linear transient heat equations directly into deep neural operators ($u_t - \alpha \nabla^2 u = q$). Reconstruct internal cell core thermal profiles in real-time.
-                </p>
-                <div className="pt-2">
-                  <GlassCard variant="glow" className="!p-4 max-w-md">
-                    <div className="flex items-center space-x-3 text-xs font-mono">
-                      <Cpu className="w-5 h-5 text-cyan-600" />
-                      <div>
-                        <span className="font-bold text-slate-900 block">PyTorch PINN Engine</span>
-                        <span className="text-slate-500">Sub-10ms Inference Latency</span>
-                      </div>
-                    </div>
-                  </GlassCard>
-                </div>
-              </div>
-            </Container>
-          </FadeSection>
+            {/* Fixed Glass Navigation Bar */}
+            <Navbar onLaunch={onLaunchPlatform} />
 
-          {/* STAGE 3: AI Prediction & Risk Assessment */}
-          <FadeSection id="prediction">
-            <Container>
-              <div className="max-w-xl ml-auto space-y-4 text-right">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
-                  STAGE 03 // PREDICTIVE THERMOGRAPHY
-                </span>
-                <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
-                  10-MINUTE HORIZON FORECASTING
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
-                  Predict localized hotspot formation before surface sensors register thermal shifts. Preemptively throttle charging c-rates and trigger convective cooling loops.
-                </p>
-                <div className="pt-2 flex justify-end">
-                  <GlassCard variant="standard" className="!p-4 max-w-md text-left">
-                    <div className="flex items-center space-x-3 text-xs font-mono">
-                      <Activity className="w-5 h-5 text-blue-600" />
-                      <div>
-                        <span className="font-bold text-slate-900 block">Risk Score Index</span>
-                        <span className="text-emerald-600 font-bold">99.8% Prediction Accuracy</span>
-                      </div>
-                    </div>
-                  </GlassCard>
-                </div>
-              </div>
-            </Container>
-          </FadeSection>
+            {/* STAGE 1: Fullscreen Hero Section */}
+            <Hero scrollProgress={scrollProgress} onLaunch={onLaunchPlatform} />
 
-          {/* STAGE 4: 3D Digital Twin Engine */}
-          <FadeSection id="simulation">
-            <Container>
-              <Parallax speed={-0.1}>
+            {/* STAGE 2: Technology & Physics Architecture */}
+            <FadeSection id="technology" className="pt-32">
+              <Container>
                 <div className="max-w-xl space-y-4">
-                  <span className="text-xs font-mono font-bold text-indigo-600 uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
-                    STAGE 04 // 3D DIGITAL TWIN ENGINE
+                  <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+                    STAGE 02 // PHYSICS ARCHITECTURE
                   </span>
                   <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
-                    HIGH-FIDELITY VOXEL MESH
+                    PHYSICS-INFORMED NEURAL SOLVERS
                   </h2>
                   <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
-                    Interactive 3D WebGL thermography mapping 125 internal spatial nodes per cell. Exploded pack disassembly, cooling channel fluid dynamics, and nickel busbar pulse streams.
+                    Thermion embeds non-linear transient heat equations directly into deep neural operators ($u_t - \alpha \nabla^2 u = q$). Reconstruct internal cell core thermal profiles in real-time.
                   </p>
                   <div className="pt-2">
-                    <GlassCard variant="accent" className="!p-4 max-w-md">
+                    <GlassCard variant="glow" className="!p-4 max-w-md">
                       <div className="flex items-center space-x-3 text-xs font-mono">
-                        <Layers className="w-5 h-5 text-indigo-600" />
+                        <Cpu className="w-5 h-5 text-cyan-600" />
                         <div>
-                          <span className="font-bold text-slate-900 block">WebGL 60 FPS Renderer</span>
-                          <span className="text-slate-500">React Three Fiber & Drei</span>
+                          <span className="font-bold text-slate-900 block">PyTorch PINN Engine</span>
+                          <span className="text-slate-500">Sub-10ms Inference Latency</span>
                         </div>
                       </div>
                     </GlassCard>
                   </div>
                 </div>
-              </Parallax>
-            </Container>
-          </FadeSection>
+              </Container>
+            </FadeSection>
 
-          {/* STAGE 5: Battery Intelligence & Safety Agents */}
-          <FadeSection id="intelligence">
-            <Container>
-              <div className="max-w-xl ml-auto space-y-4 text-right">
-                <span className="text-xs font-mono font-bold text-emerald-600 uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                  STAGE 05 // AUTONOMOUS SAFETY
-                </span>
-                <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
-                  AGENTIC CLOSED-LOOP CONTROL
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
-                  Autonomous LLM safety agents analyze spatial temperature fields 24/7, executing closed-loop thermal mitigation overrides without human latency.
-                </p>
-                <div className="pt-2 flex justify-end">
-                  <GlassCard variant="standard" className="!p-4 max-w-md text-left">
-                    <div className="flex items-center space-x-3 text-xs font-mono">
-                      <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                      <div>
-                        <span className="font-bold text-slate-900 block">Zero Thermal Runaways</span>
-                        <span className="text-slate-500 font-semibold">Self-Healing Mitigation</span>
+            {/* STAGE 3: AI Prediction & Risk Assessment */}
+            <FadeSection id="prediction">
+              <Container>
+                <div className="max-w-xl ml-auto space-y-4 text-right">
+                  <span className="text-xs font-mono font-bold text-blue-600 uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
+                    STAGE 03 // PREDICTIVE THERMOGRAPHY
+                  </span>
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                    10-MINUTE HORIZON FORECASTING
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                    Predict localized hotspot formation before surface sensors register thermal shifts. Preemptively throttle charging c-rates and trigger convective cooling loops.
+                  </p>
+                  <div className="pt-2 flex justify-end">
+                    <GlassCard variant="standard" className="!p-4 max-w-md text-left">
+                      <div className="flex items-center space-x-3 text-xs font-mono">
+                        <Activity className="w-5 h-5 text-blue-600" />
+                        <div>
+                          <span className="font-bold text-slate-900 block">Risk Score Index</span>
+                          <span className="text-emerald-600 font-bold">99.8% Prediction Accuracy</span>
+                        </div>
                       </div>
+                    </GlassCard>
+                  </div>
+                </div>
+              </Container>
+            </FadeSection>
+
+            {/* STAGE 4: 3D Digital Twin Engine */}
+            <FadeSection id="simulation">
+              <Container>
+                <Parallax speed={-0.1}>
+                  <div className="max-w-xl space-y-4">
+                    <span className="text-xs font-mono font-bold text-indigo-600 uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
+                      STAGE 04 // 3D DIGITAL TWIN ENGINE
+                    </span>
+                    <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                      HIGH-FIDELITY VOXEL MESH
+                    </h2>
+                    <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                      Interactive 3D WebGL thermography mapping 125 internal spatial nodes per cell. Exploded pack disassembly, cooling channel fluid dynamics, and nickel busbar pulse streams.
+                    </p>
+                    <div className="pt-2">
+                      <GlassCard variant="accent" className="!p-4 max-w-md">
+                        <div className="flex items-center space-x-3 text-xs font-mono">
+                          <Layers className="w-5 h-5 text-indigo-600" />
+                          <div>
+                            <span className="font-bold text-slate-900 block">WebGL 60 FPS Renderer</span>
+                            <span className="text-slate-500">React Three Fiber & Drei</span>
+                          </div>
+                        </div>
+                      </GlassCard>
                     </div>
-                  </GlassCard>
-                </div>
-              </div>
-            </Container>
-          </FadeSection>
+                  </div>
+                </Parallax>
+              </Container>
+            </FadeSection>
 
-          {/* STAGE 6: Future Ready Mobility Platform */}
-          <FadeSection id="platform" className="pb-32">
-            <Container>
-              <div className="max-w-3xl mx-auto text-center space-y-6">
-                <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-                  STAGE 06 // FUTURE READY PLATFORM
-                </span>
-                <h2 className="text-4xl sm:text-6xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
-                  THE FUTURE OF ELECTRIC MOBILITY
-                </h2>
-                <p className="text-base sm:text-lg text-slate-600 font-sans font-medium leading-relaxed max-w-2xl mx-auto">
-                  Experience the full power of Thermion's 3D Battery Digital Twin and AI Mission Control platform today.
-                </p>
-                <div className="pt-4 flex justify-center">
-                  <Button
-                    size="lg"
-                    variant="primary"
-                    icon={Zap}
-                    iconPosition="right"
-                    onClick={onLaunchPlatform}
-                  >
-                    LAUNCH THERMION PLATFORM
-                  </Button>
+            {/* STAGE 5: Battery Intelligence & Safety Agents */}
+            <FadeSection id="intelligence">
+              <Container>
+                <div className="max-w-xl ml-auto space-y-4 text-right">
+                  <span className="text-xs font-mono font-bold text-emerald-600 uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                    STAGE 05 // AUTONOMOUS SAFETY
+                  </span>
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                    AGENTIC CLOSED-LOOP CONTROL
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 font-sans font-medium leading-relaxed">
+                    Autonomous LLM safety agents analyze spatial temperature fields 24/7, executing closed-loop thermal mitigation overrides without human latency.
+                  </p>
+                  <div className="pt-2 flex justify-end">
+                    <GlassCard variant="standard" className="!p-4 max-w-md text-left">
+                      <div className="flex items-center space-x-3 text-xs font-mono">
+                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                        <div>
+                          <span className="font-bold text-slate-900 block">Zero Thermal Runaways</span>
+                          <span className="text-slate-500 font-semibold">Self-Healing Mitigation</span>
+                        </div>
+                      </div>
+                    </GlassCard>
+                  </div>
                 </div>
-              </div>
-            </Container>
-          </FadeSection>
+              </Container>
+            </FadeSection>
 
-        </div>
-      )}
+            {/* STAGE 6: Future Ready Mobility Platform */}
+            <FadeSection id="platform" className="pb-32">
+              <Container>
+                <div className="max-w-3xl mx-auto text-center space-y-6">
+                  <span className="text-xs font-mono font-bold text-cyan-600 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+                    STAGE 06 // FUTURE READY PLATFORM
+                  </span>
+                  <h2 className="text-4xl sm:text-6xl font-extrabold text-slate-900 font-display uppercase tracking-tight">
+                    THE FUTURE OF ELECTRIC MOBILITY
+                  </h2>
+                  <p className="text-base sm:text-lg text-slate-600 font-sans font-medium leading-relaxed max-w-2xl mx-auto">
+                    Experience the full power of Thermion's 3D Battery Digital Twin and AI Mission Control platform today.
+                  </p>
+                  <div className="pt-4 flex justify-center">
+                    <Button
+                      size="lg"
+                      variant="primary"
+                      icon={Zap}
+                      iconPosition="right"
+                      onClick={onLaunchPlatform}
+                    >
+                      LAUNCH THERMION PLATFORM
+                    </Button>
+                  </div>
+                </div>
+              </Container>
+            </FadeSection>
+
+          </div>
+        );
+      }}
     </StoryController>
   );
 };

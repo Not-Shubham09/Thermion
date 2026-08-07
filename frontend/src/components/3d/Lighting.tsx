@@ -1,14 +1,19 @@
 import React from 'react';
 import { SceneTimeline } from '../ScrollStory/SceneTimeline';
+import { RevealLighting } from './Lighting/RevealLighting';
+import { getRevealState } from './Animation/ScrollTimeline';
 
 interface LightingProps {
   scrollProgress?: number;
 }
 
 export const Lighting: React.FC<LightingProps> = ({ scrollProgress = 0 }) => {
+  const revealState = getRevealState(scrollProgress);
+
   return (
     <group>
       <SceneTimeline scrollProgress={scrollProgress} />
+      <RevealLighting spotlightIntensity={revealState.spotlightIntensity} />
 
       {/* Main Directional Studio Key Light with Shadow Map */}
       <directionalLight
