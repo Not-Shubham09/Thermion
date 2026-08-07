@@ -102,11 +102,14 @@ async def thermion_exception_handler(request: Request, exc: ThermionBaseExceptio
         request_id=request_id
     )
     
-    logger.error(f"[{exc.error_code}] {exc.message} (Path: {request.url.path})")
+    logger.error(f"[{request_id or 'NO_ID'}] [{exc.error_code}] {exc.message} (Path: {request.url.path})")
     
+    headers = {"X-Request-ID": request_id} if request_id else None
+
     return JSONResponse(
         status_code=exc.status_code,
-        content=error_payload.model_dump()
+        content=error_payload.model_dump(),
+        headers=headers
     )
 
 
@@ -124,12 +127,16 @@ async def global_unhandled_exception_handler(request: Request, exc: Exception) -
         request_id=request_id
     )
     
-    logger.exception(f"Unhandled exception on {request.url.path}: {exc}")
+    logger.exception(f"[{request_id or 'NO_ID'}] Unhandled exception on {request.url.path}: {exc}")
     
+    headers = {"X-Request-ID": request_id} if request_id else None
+
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content=error_payload.model_dump()
+        content=error_payload.model_dump(),
+        headers=headers
     )
+
 
 
 def register_exception_handlers(app: FastAPI) -> None:

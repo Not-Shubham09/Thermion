@@ -1,5 +1,5 @@
 """
-Unit and Integration Tests for FastAPI Backend Server Foundation & Exception Handling
+Unit and Integration Tests for FastAPI Backend Server Foundation, Tracing Middleware & Exception Handling
 """
 
 import pytest
@@ -10,8 +10,8 @@ from backend.main import app
 from backend.utils.exceptions import (
     ModelNotLoadedError,
     AppValidationError,
-    ThermionBaseException,
 )
+from backend.middleware.request_tracing import RequestTracingMiddleware
 
 client = TestClient(app)
 
@@ -24,6 +24,8 @@ def test_root_endpoint():
         "status": "running",
         "version": "1.0.0"
     }
+    assert "X-Request-ID" in response.headers
+    assert "X-Process-Time" in response.headers
 
 
 def test_health_endpoint():
@@ -32,10 +34,20 @@ def test_health_endpoint():
     assert response.json() == {
         "status": "healthy"
     }
+    assert "X-Request-ID" in response.headers
+    assert "X-Process-Time" in response.headers
+
+
+def test_custom_request_id_header():
+    custom_id = "custom-trace-id-12345"
+    response = client.get("/", headers={"X-Request-ID": custom_id})
+    assert response.status_code == 200
+    assert response.headers.get("X-Request-ID") == custom_id
 
 
 def test_custom_exception_handling():
     test_app = FastAPI()
+    test_app.add_middleware(RequestTracingMiddleware)
     from backend.utils.exceptions import register_exception_handlers
     register_exception_handlers(test_app)
 
@@ -61,6 +73,8 @@ def test_custom_exception_handling():
     assert data_503["error_code"] == "MODEL_NOT_LOADED"
     assert "Checkpoint missing" in data_503["message"]
     assert "timestamp" in data_503
+    assert data_503["request_id"] is not None
+    assert resp_503.headers.get("X-Request-ID") == data_503["request_id"]
 
     # Test AppValidationError (400)
     resp_400 = test_client.get("/test-validation-error")
@@ -68,6 +82,7 @@ def test_custom_exception_handling():
     data_400 = resp_400.json()
     assert data_400["success"] is False
     assert data_400["error_code"] == "VALIDATION_ERROR"
+    assert data_400["request_id"] is not None
 
     # Test Unhandled Exception (500)
     resp_500 = test_client.get("/test-unhandled-error")
@@ -76,3 +91,4 @@ def test_custom_exception_handling():
     assert data_500["success"] is False
     assert data_500["error_code"] == "INTERNAL_SERVER_ERROR"
     assert "unexpected internal server error" in data_500["message"]
+    assert data_500["request_id"] is not None

@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config.settings import settings
 from backend.api.v1.router import api_v1_router
 from backend.utils.exceptions import register_exception_handlers
+from backend.middleware.request_tracing import RequestTracingMiddleware
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -20,6 +21,9 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+# Add Request Tracing & Latency Middleware
+app.add_middleware(RequestTracingMiddleware)
 
 # Configure CORS for local frontend development
 app.add_middleware(
@@ -32,6 +36,7 @@ app.add_middleware(
 
 # Register global exception handlers
 register_exception_handlers(app)
+
 
 # Include API v1 routers foundation
 app.include_router(api_v1_router, prefix=settings.API_V1_STR)
