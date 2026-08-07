@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls as DreiOrbitControls } from '@react-three/drei';
 import { Scene } from './Scene';
+import { CanvasLoader } from './CanvasLoader';
 
 interface HeroCanvasProps {
   scrollProgress?: number;
@@ -25,7 +26,7 @@ export const HeroCanvas: React.FC<HeroCanvasProps> = ({ scrollProgress = 0, fixe
       >
         <color attach="background" args={['#f8fafc']} />
 
-        <Suspense fallback={null}>
+        <Suspense fallback={<CanvasLoader />}>
           <Scene scrollProgress={scrollProgress} />
 
           <DreiOrbitControls

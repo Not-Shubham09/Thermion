@@ -7,7 +7,8 @@ interface CarModelProps {
 }
 
 export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
-  const gltf = useGLTF('/models/tesla_cybertruck.glb');
+  // Load optimized 4.58 MB Draco-compressed Cybertruck GLB asset
+  const gltf = useGLTF('/models/tesla_cybertruck_optimized.glb');
 
   // Clone scene so every mount/render instance has an independent 3D graph
   const clonedScene = useMemo(() => {
@@ -67,5 +68,5 @@ export const CarModel: React.FC<CarModelProps> = ({ scrollProgress = 0 }) => {
   );
 };
 
-useGLTF.preload('/models/tesla_cybertruck.glb');
+useGLTF.preload('/models/tesla_cybertruck_optimized.glb');
 export default CarModel;
