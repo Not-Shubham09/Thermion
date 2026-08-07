@@ -10,20 +10,25 @@ interface CameraPathProps {
 
 export const CameraPath: React.FC<CameraPathProps> = ({ scrollProgress }) => {
   const { camera } = useThree();
-  const mouse = useMouseParallax();
+  // mouseRef is a React.MutableRefObject — read .current inside useFrame (zero re-renders)
+  const mouseRef = useMouseParallax();
   const currentPos = useRef(new THREE.Vector3(5.2, 3.2, 5.8));
   const currentTarget = useRef(new THREE.Vector3(0, 0.3, 0));
+  const tmpPos = useRef(new THREE.Vector3());
 
   useFrame(() => {
     const { pos: targetPos, target: lookTarget } = getCameraState(scrollProgress);
 
-    // Apply subtle mouse parallax offset
-    const targetWithMouse = targetPos.clone().add(
-      new THREE.Vector3(mouse.x * 0.4, mouse.y * 0.3, 0)
-    );
+    // Apply subtle mouse parallax (read from ref — no setState)
+    tmpPos.current
+      .copy(targetPos)
+      .addScaledVector(
+        new THREE.Vector3(mouseRef.current.x, mouseRef.current.y, 0),
+        0.35
+      );
 
-    // Smooth lerp interpolation (0.05 speed factor)
-    currentPos.current.lerp(targetWithMouse, 0.05);
+    // Smooth damped lerp — 0.05 = ~1 second settle time at 60fps
+    currentPos.current.lerp(tmpPos.current, 0.05);
     currentTarget.current.lerp(lookTarget, 0.05);
 
     camera.position.copy(currentPos.current);

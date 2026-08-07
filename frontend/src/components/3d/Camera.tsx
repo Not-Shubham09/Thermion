@@ -16,13 +16,13 @@ export type CameraPresetView =
 
 export const Camera: React.FC = () => {
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
-  const mouse = useMouseParallax();
+  const mouseRef = useMouseParallax();
 
   useFrame(() => {
     if (!cameraRef.current) return;
     // Smooth lerp mouse parallax tilt
-    const targetX = 5.2 + mouse.x * 0.8;
-    const targetY = 3.2 + mouse.y * 0.5;
+    const targetX = 5.2 + mouseRef.current.x * 0.8;
+    const targetY = 3.2 + mouseRef.current.y * 0.5;
 
     cameraRef.current.position.x = THREE.MathUtils.lerp(cameraRef.current.position.x, targetX, 0.05);
     cameraRef.current.position.y = THREE.MathUtils.lerp(cameraRef.current.position.y, targetY, 0.05);
