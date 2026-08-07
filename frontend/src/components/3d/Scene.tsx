@@ -1,30 +1,40 @@
 import React from 'react';
-import { CameraPath } from '../ScrollStory/CameraPath';
+import { TeslaModel3 } from './TeslaModel3';
 import { Lighting } from './Lighting';
 import { Environment } from './Environment';
-import { Vehicle } from './Vehicle';
-import { Particles } from './Particles';
-import { Effects } from './Effects';
-import { CameraPresetView } from './Camera';
+import { ContactShadows } from '@react-three/drei';
+import { ModelErrorBoundary } from './ModelErrorBoundary';
 
 export interface SceneProps {
   scrollProgress?: number;
-  geometryType?: string;
+  geometryType?: any;
   prediction?: any;
   coolingRateH?: number;
-  presetView?: CameraPresetView;
+  presetView?: any;
   showHeatmapOverlay?: boolean;
 }
 
-export const Scene: React.FC<SceneProps> = ({ scrollProgress = 0 }) => {
+export const Scene: React.FC<SceneProps> = () => {
   return (
     <group>
-      <CameraPath scrollProgress={scrollProgress} />
-      <Lighting scrollProgress={scrollProgress} />
-      <Environment scrollProgress={scrollProgress} />
-      <Particles />
-      <Vehicle scrollProgress={scrollProgress} />
-      <Effects />
+      {/* Lights & Environment */}
+      <Lighting />
+      <Environment />
+
+      {/* Ground Contact Shadow */}
+      <ContactShadows
+        position={[0, 0, 0]}
+        opacity={0.7}
+        scale={14}
+        blur={1.8}
+        far={5}
+        color="#0f172a"
+      />
+
+      {/* Tesla Model 3 */}
+      <ModelErrorBoundary>
+        <TeslaModel3 />
+      </ModelErrorBoundary>
     </group>
   );
 };
