@@ -1,7 +1,11 @@
 import React from 'react';
 import { Environment as DreiEnvironment, ContactShadows } from '@react-three/drei';
 
-export const Environment: React.FC = () => {
+interface EnvironmentProps {
+  scrollProgress?: number;
+}
+
+export const Environment: React.FC<EnvironmentProps> = () => {
   return (
     <group>
       {/* Drei Studio Reflection Mapping */}
@@ -10,7 +14,7 @@ export const Environment: React.FC = () => {
       {/* Atmospheric Soft Fog */}
       <fog attach="fog" args={['#f8fafc', 10, 30]} />
 
-      {/* Static Contact Shadows Caching (frames={1} renders once for 60 FPS) */}
+      {/* Static Contact Shadows Caching */}
       <ContactShadows
         position={[0, -0.05, 0]}
         opacity={0.55}

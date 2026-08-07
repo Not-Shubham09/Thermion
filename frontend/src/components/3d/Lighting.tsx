@@ -1,10 +1,14 @@
 import React from 'react';
+import { SceneTimeline } from '../ScrollStory/SceneTimeline';
 
-export const Lighting: React.FC = () => {
+interface LightingProps {
+  scrollProgress?: number;
+}
+
+export const Lighting: React.FC<LightingProps> = ({ scrollProgress = 0 }) => {
   return (
     <group>
-      {/* Ambient Fill Light */}
-      <ambientLight intensity={0.9} color="#ffffff" />
+      <SceneTimeline scrollProgress={scrollProgress} />
 
       {/* Main Directional Studio Key Light with Shadow Map */}
       <directionalLight
@@ -20,9 +24,6 @@ export const Lighting: React.FC = () => {
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
       />
-
-      {/* Cyan Accent Rim Light */}
-      <pointLight position={[-6, 4, -4]} intensity={1.5} color="#06b6d4" distance={15} />
 
       {/* Soft Bottom Fill Light */}
       <directionalLight position={[0, -5, 0]} intensity={0.4} color="#0284c7" />

@@ -3,9 +3,20 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls as DreiOrbitControls } from '@react-three/drei';
 import { Scene } from './Scene';
 
-export const HeroCanvas: React.FC = () => {
+interface HeroCanvasProps {
+  scrollProgress?: number;
+  fixedPosition?: boolean;
+}
+
+export const HeroCanvas: React.FC<HeroCanvasProps> = ({ scrollProgress = 0, fixedPosition = false }) => {
   return (
-    <div className="w-full h-full min-h-[350px] sm:min-h-[450px] rounded-3xl overflow-hidden relative shadow-2xl shadow-cyan-500/10 border border-slate-200/80 bg-[#f8fafc]">
+    <div
+      className={`${
+        fixedPosition
+          ? 'fixed inset-0 z-0 pointer-events-none'
+          : 'w-full h-full min-h-[350px] sm:min-h-[450px] rounded-3xl overflow-hidden relative shadow-2xl shadow-cyan-500/10 border border-slate-200/80'
+      } bg-[#f8fafc]`}
+    >
       <Canvas
         shadows
         dpr={[1, 1.5]}
@@ -15,7 +26,7 @@ export const HeroCanvas: React.FC = () => {
         <color attach="background" args={['#f8fafc']} />
 
         <Suspense fallback={null}>
-          <Scene />
+          <Scene scrollProgress={scrollProgress} />
 
           <DreiOrbitControls
             makeDefault

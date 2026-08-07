@@ -1,8 +1,32 @@
-import React from 'react';
-import { useHeroAnimation } from '../../hooks/useHeroAnimation';
+import React, { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 
-export const Vehicle: React.FC = () => {
-  const groupRef = useHeroAnimation();
+interface VehicleProps {
+  scrollProgress?: number;
+}
+
+export const Vehicle: React.FC<VehicleProps> = ({ scrollProgress = 0 }) => {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((state, delta) => {
+    if (!groupRef.current) return;
+    const t = state.clock.getElapsedTime();
+
+    // Floating Y animation synchronized with idle sine wave
+    const floatY = Math.sin(t * 1.2) * 0.06;
+    groupRef.current.position.y = floatY;
+
+    // Slow continuous idle rotation Y + scroll progress rotation offset
+    const scrollRotationY = scrollProgress * Math.PI * 1.5;
+    groupRef.current.rotation.y = scrollRotationY + t * 0.08;
+
+    // Gentle aerodynamic tilt X & Z based on scroll stage
+    const tiltX = Math.sin(scrollProgress * Math.PI * 2) * 0.08;
+    const tiltZ = Math.cos(scrollProgress * Math.PI * 2) * 0.05;
+    groupRef.current.rotation.x = tiltX;
+    groupRef.current.rotation.z = tiltZ;
+  });
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
@@ -61,7 +85,6 @@ export const Vehicle: React.FC = () => {
             <cylinderGeometry args={[0.32, 0.32, 0.25, 24]} />
             <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
           </mesh>
-          {/* Inner Cyan Rim Accent */}
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.2, 0.2, 0.26, 16]} />
             <meshStandardMaterial color="#06b6d4" metalness={0.9} roughness={0.1} />
