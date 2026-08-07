@@ -1,5 +1,5 @@
 """
-Thermion FastAPI Backend Main Application
+Thermion FastAPI Backend Main Application Foundation
 
 Entry point for the FastAPI server hosting telemetry predictions, autonomous agents,
 and control recommendation APIs.
@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config.settings import settings
-from backend.api.v1.endpoints import router as api_v1_router
+from backend.api.v1.router import api_v1_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -20,34 +20,38 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Configure CORS for frontend cross-origin requests
+# Configure CORS for local frontend development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include API v1 routes
+# Include API v1 routers foundation
 app.include_router(api_v1_router, prefix=settings.API_V1_STR)
 
 
-@app.get("/", tags=["Health"])
+@app.get("/", tags=["System"])
 def root():
+    """
+    Root endpoint returning service identity, status, and version.
+    """
     return {
-        "service": settings.PROJECT_NAME,
-        "status": "online",
-        "version": settings.VERSION,
-        "docs": "/docs"
+        "service": "Thermion Backend",
+        "status": "running",
+        "version": "1.0.0"
     }
 
 
-@app.get("/health", tags=["Health"])
+@app.get("/health", tags=["System"])
 def health_check():
+    """
+    System health check endpoint.
+    """
     return {
-        "status": "healthy",
-        "service": settings.PROJECT_NAME
+        "status": "healthy"
     }
 
 
