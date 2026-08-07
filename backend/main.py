@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config.settings import settings
 from backend.api.v1.router import api_v1_router
+from backend.utils.exceptions import register_exception_handlers
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -29,8 +30,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register global exception handlers
+register_exception_handlers(app)
+
 # Include API v1 routers foundation
 app.include_router(api_v1_router, prefix=settings.API_V1_STR)
+
 
 
 @app.get("/", tags=["System"])
