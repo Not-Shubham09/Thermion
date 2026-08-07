@@ -25,10 +25,12 @@ class Settings(BaseSettings):
     # Model configuration
     MODEL_PATH: str = os.getenv("MODEL_PATH", "ai/pretrained_models/thermal_pino_latest.pt")
     
-    # Environment
+    # Environment & Logging
     ENV: str = os.getenv("ENV", "development")
+    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 
     model_config = SettingsConfigDict(case_sensitive=True)
+
 
 
 settings = Settings()

@@ -7,12 +7,13 @@ and attaches tracing metadata to HTTP response headers.
 
 import time
 import uuid
-import logging
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-logger = logging.getLogger(__name__)
+from backend.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class RequestTracingMiddleware(BaseHTTPMiddleware):
@@ -27,14 +28,17 @@ class RequestTracingMiddleware(BaseHTTPMiddleware):
         # Store in request state for downstream handlers, loggers, and exception handlers
         request.state.request_id = request_id
         
+        client_ip = request.client.host if request.client and request.client.host else "unknown"
         start_time = time.perf_counter()
         
         try:
             response: Response = await call_next(request)
         except Exception as exc:
-            # High-level catch to ensure execution duration is logged even on unexpected errors
             process_time = time.perf_counter() - start_time
-            logger.error(f"[{request_id}] Request failed after {process_time:.4f}s: {request.method} {request.url.path}")
+            logger.error(
+                f"[{request_id}] Client: {client_ip} | Request failed after {process_time:.4f}s: "
+                f"{request.method} {request.url.path}"
+            )
             raise exc
             
         process_time = time.perf_counter() - start_time
@@ -44,8 +48,9 @@ class RequestTracingMiddleware(BaseHTTPMiddleware):
         response.headers["X-Process-Time"] = f"{process_time:.4f}s"
         
         logger.info(
-            f"[{request_id}] {request.method} {request.url.path} "
-            f"Status: {response.status_code} Duration: {process_time:.4f}s"
+            f"[{request_id}] Client: {client_ip} | {request.method} {request.url.path} | "
+            f"Status: {response.status_code} | Duration: {process_time:.4f}s"
         )
         
         return response
+

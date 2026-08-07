@@ -6,13 +6,16 @@ and global exception handler registration for FastAPI.
 """
 
 from datetime import datetime, timezone
-import logging
 from typing import Optional, Dict, Any
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-logger = logging.getLogger(__name__)
+from backend.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
 
 
 # ---------------------------------------------------------------------------

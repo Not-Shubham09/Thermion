@@ -5,10 +5,10 @@ Provides autonomous safety monitoring for battery packs. Analyzes thermal predic
 detects risks (hotspots, runaway warnings), and generates immediate safety advisories.
 """
 
-import logging
 from typing import Dict, Any
+from backend.utils.logger import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # TODO: Import LangChain or OpenAI clients once keys are established
 # from langchain.chat_models import ChatOpenAI
@@ -30,6 +30,9 @@ class BatterySafetyAgent:
         Returns:
             Dict containing safety risk assessment, warning triggers, and advice reports.
         """
+        max_temp = thermal_predictions.get("max_temp") or current_telemetry.get("max_temp") or 25.0
+        logger.info(f"Battery Safety Agent evaluating thermal predictions (Max temp: {max_temp}°C)")
+        
         # TODO: Construct agent context (battery geometry details, manufacturer temperature limits)
         # TODO: Construct LLM prompt detailing telemetry values and predicted hotspot temps
         # TODO: Call ChatOpenAI / LLM to get structured advice output
@@ -39,3 +42,4 @@ class BatterySafetyAgent:
             "safety_report_markdown": "Thermal state within acceptable limits. No active safety issues.",
             "status": "placeholder"
         }
+

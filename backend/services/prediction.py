@@ -5,10 +5,11 @@ Responsible for loading the pre-trained PyTorch PINN/PINO models and running rea
 inference on battery telemetry values to predict 3D spatial temperature distributions.
 """
 
-import logging
 from typing import Dict, Any
+from backend.utils.logger import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
+
 
 # TODO: Import torch and models once implemented
 # import torch
@@ -40,6 +41,10 @@ class PredictionService:
         Returns:
             Dict containing predicted temperature distribution grid and max temperature.
         """
+        c_rate = telemetry_data.get("c_rate", 1.0)
+        battery_type = telemetry_data.get("battery_type", "prismatic")
+        logger.info(f"Executing temperature prediction pass (Form factor: {battery_type}, C-rate: {c_rate}C)")
+        
         # TODO: Convert input JSON properties to normalized PyTorch Tensors
         # TODO: Execute forward pass model(parameters_tensor)
         # TODO: Format output spatial grid map coordinates and temperatures
@@ -48,3 +53,4 @@ class PredictionService:
             "temp_distribution": [],
             "status": "placeholder"
         }
+

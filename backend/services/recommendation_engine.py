@@ -5,17 +5,17 @@ Suggests optimal operational adjustments (e.g. cooling level controls, charging 
 to prevent thermal runaway while preserving battery performance.
 """
 
-import logging
-from typing import Dict, Any
+from typing import Dict, Any, Optional
+from backend.utils.logger import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 class RecommendationEngine:
     def __init__(self):
         # TODO: Load lookup rules for different battery chemical compositions (LFP, NMC, etc.)
         pass
 
-    def generate_mitigation_actions(self, thermal_state: Dict[str, Any], health_state: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_mitigation_actions(self, thermal_state: Dict[str, Any], health_state: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Derives control actions by analyzing thermal predictions and current battery health.
         
@@ -26,6 +26,9 @@ class RecommendationEngine:
         Returns:
             Dict containing recommended C-rate ceilings and target cooling parameters.
         """
+        risk = thermal_state.get("risk_level", "SAFE")
+        logger.info(f"Generating control mitigation recommendations for thermal risk state: {risk}")
+        
         # TODO: Map current state parameters against target safety envelopes
         # TODO: Calculate optimal charging current limits using temperature gradient feedback loops
         # TODO: Compile a list of specific cooling control actions (fan speed scaling)
@@ -35,3 +38,4 @@ class RecommendationEngine:
             "reasons": ["Temperature is within safe limits. Standard operation recommended."],
             "status": "placeholder"
         }
+

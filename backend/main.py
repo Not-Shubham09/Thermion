@@ -12,6 +12,10 @@ from backend.config.settings import settings
 from backend.api.v1.router import api_v1_router
 from backend.utils.exceptions import register_exception_handlers
 from backend.middleware.request_tracing import RequestTracingMiddleware
+from backend.utils.logger import setup_logging
+
+# Initialize centralized logging system
+setup_logging()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -21,6 +25,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
 
 # Add Request Tracing & Latency Middleware
 app.add_middleware(RequestTracingMiddleware)
