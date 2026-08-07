@@ -1,5 +1,5 @@
-import React from 'react';
-import { DetailedVehicle } from './DetailedVehicle/DetailedVehicle';
+import React, { Suspense } from 'react';
+import { CarModel } from './CarModel';
 import { DisplayStage } from './DetailedVehicle/DisplayStage';
 
 interface VehicleProps {
@@ -12,8 +12,10 @@ export const Vehicle: React.FC<VehicleProps> = ({ scrollProgress = 0 }) => {
       {/* Showroom Floating Circular Brushed Aluminum Display Platform */}
       <DisplayStage />
 
-      {/* High-Detail Luxury EV Sedan Assembly */}
-      <DetailedVehicle scrollProgress={scrollProgress} />
+      {/* Real GLB Vehicle Model (Tesla Cybertruck) */}
+      <Suspense fallback={null}>
+        <CarModel scrollProgress={scrollProgress} />
+      </Suspense>
     </group>
   );
 };
