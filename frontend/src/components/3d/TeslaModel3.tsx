@@ -10,7 +10,7 @@ export const TeslaModel3: React.FC = () => {
   const { camera } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
-  // Clone scene & traverse every mesh to ensure 100% visibility & DoubleSide materials
+  // Clone scene & configure all 176 meshes and materials for guaranteed visibility
   const clonedScene = useMemo(() => {
     if (!scene) return null;
     const cloned = scene.clone(true);
@@ -22,13 +22,22 @@ export const TeslaModel3: React.FC = () => {
         mesh.visible = true;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        mesh.frustumCulled = false; // Prevent premature culling during bounding calculations
+        mesh.frustumCulled = false; // Disable frustum culling to prevent premature clipping
 
         if (mesh.material) {
           const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           materials.forEach((mat) => {
             mat.visible = true;
-            mat.side = THREE.DoubleSide; // Fix one-sided geometry rendering
+            mat.side = THREE.DoubleSide; // Render both sides of polygons
+            
+            const matName = mat.name.toLowerCase();
+            if (matName.includes('glass')) {
+              mat.transparent = true;
+              mat.opacity = 0.55;
+            } else {
+              mat.transparent = false;
+              mat.opacity = 1.0;
+            }
             mat.needsUpdate = true;
           });
         }
@@ -38,11 +47,14 @@ export const TeslaModel3: React.FC = () => {
     return cloned;
   }, [scene]);
 
-  // Compute Box3, scale to 6.0 units, recenter to (0, 0.05, 0), position camera, and log debug info
+  // Compute Box3, scale to 6.0 units, recenter to (0, 0, 0), position camera, and log debug info
   useLayoutEffect(() => {
     if (!clonedScene) return;
 
-    // 1. Calculate raw bounding box
+    // Force update matrix world of all nodes before bounding box calculation
+    clonedScene.updateMatrixWorld(true);
+
+    // 1. Calculate raw bounding box & center
     const rawBox = new THREE.Box3().setFromObject(clonedScene);
     const rawSize = rawBox.getSize(new THREE.Vector3());
     const rawCenter = rawBox.getCenter(new THREE.Vector3());
@@ -53,13 +65,15 @@ export const TeslaModel3: React.FC = () => {
     const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
 
     clonedScene.scale.setScalar(scaleFactor);
+    clonedScene.updateMatrixWorld(true);
 
-    // 3. Recenter model to world origin & place slightly above ground plane (y = 0.05)
+    // 3. Recenter model to world origin (0, 0, 0)
     clonedScene.position.set(
       -rawCenter.x * scaleFactor,
-      -rawBox.min.y * scaleFactor + 0.05,
+      -rawBox.min.y * scaleFactor,
       -rawCenter.z * scaleFactor
     );
+    clonedScene.updateMatrixWorld(true);
 
     // 4. Calculate transformed bounding box & sphere
     const scaledBox = new THREE.Box3().setFromObject(clonedScene);
@@ -73,9 +87,9 @@ export const TeslaModel3: React.FC = () => {
     const distance = (boundingSphere.radius / Math.sin((fov * Math.PI / 180) / 2)) * 1.15;
 
     camera.position.set(
-      scaledCenter.x + distance * 0.65,
+      scaledCenter.x + distance * 0.7,
       scaledCenter.y + distance * 0.35,
-      scaledCenter.z + distance * 0.65
+      scaledCenter.z + distance * 0.7
     );
     camera.lookAt(scaledCenter);
     camera.updateProjectionMatrix();
@@ -87,6 +101,7 @@ export const TeslaModel3: React.FC = () => {
     console.log('• Bounding Box Size:', `${scaledSize.x.toFixed(2)}m x ${scaledSize.y.toFixed(2)}m x ${scaledSize.z.toFixed(2)}m`);
     console.log('• Model Center:', `(${scaledCenter.x.toFixed(2)}, ${scaledCenter.y.toFixed(2)}, ${scaledCenter.z.toFixed(2)})`);
     console.log('• Model Scale Factor:', scaleFactor.toFixed(4));
+    console.log('• Model Position:', `(${clonedScene.position.x.toFixed(2)}, ${clonedScene.position.y.toFixed(2)}, ${clonedScene.position.z.toFixed(2)})`);
     console.log('• Camera Position:', `(${camera.position.x.toFixed(2)}, ${camera.position.y.toFixed(2)}, ${camera.position.z.toFixed(2)})`);
     console.log('• Bounding Sphere Radius:', boundingSphere.radius.toFixed(2));
     console.log('================================================');
