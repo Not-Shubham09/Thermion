@@ -205,4 +205,30 @@ def test_physics_validation_layer():
     assert resp.status_code == 400
 
 
+def test_openapi_documentation_availability():
+    resp_docs = client.get("/docs")
+    assert resp_docs.status_code == 200
+
+    resp_openapi = client.get("/api/v1/openapi.json")
+    assert resp_openapi.status_code == 200
+    data = resp_openapi.json()
+    assert data["info"]["title"] == "Thermion Backend"
+    assert "paths" in data
+
+
+def test_startup_validation():
+    from backend.utils.startup_validation import (
+        validate_environment_and_directories,
+        generate_startup_report,
+    )
+    result = validate_environment_and_directories()
+    assert result["directories_ok"] is True
+    assert result["settings_ok"] is True
+
+    # Test report generation does not throw exceptions
+    generate_startup_report(startup_duration_ms=12.34, total_routes=5)
+
+
+
+
 
