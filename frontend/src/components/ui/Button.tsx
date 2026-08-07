@@ -1,13 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, HTMLMotionProps } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 
 export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
-  variant?: 'primary' | 'secondary' | 'glass' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'glass' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   icon?: LucideIcon;
   iconPosition?: 'left' | 'right';
-  isLoading?: boolean;
   children: React.ReactNode;
 }
 
@@ -16,22 +15,35 @@ export const Button: React.FC<ButtonProps> = ({
   size = 'md',
   icon: Icon,
   iconPosition = 'left',
-  isLoading = false,
   children,
   className = '',
+  onClick,
   ...props
 }) => {
+  const [ripples, setRipples] = useState<{ x: number; y: number; id: number }[]>([]);
+
+  const handleRipple = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const newRipple = { x, y, id: Date.now() };
+    setRipples((prev) => [...prev, newRipple]);
+    setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== newRipple.id));
+    }, 600);
+
+    if (onClick) onClick(e);
+  };
+
   const variantStyles = {
     primary:
-      'bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold border border-cyan-400/50 shadow-lg shadow-cyan-500/25 hover:shadow-xl hover:shadow-cyan-500/40 hover:brightness-110',
+      'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold border border-cyan-400/40 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:brightness-110',
     secondary:
       'bg-white text-slate-900 font-bold border border-slate-200/90 shadow-md hover:bg-slate-50 hover:border-cyan-500/40 hover:text-cyan-600',
     glass:
-      'bg-white/80 text-slate-900 font-semibold border border-slate-200 backdrop-blur-md shadow-md hover:bg-white hover:border-cyan-500/40 hover:text-cyan-600',
-    danger:
-      'bg-red-600 text-white font-bold border border-red-500 shadow-md hover:bg-red-500',
+      'bg-white/80 backdrop-blur-md text-slate-900 font-semibold border border-slate-200 shadow-sm hover:bg-white hover:border-cyan-500/40 hover:text-cyan-600',
     ghost:
-      'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100'
+      'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/80'
   };
 
   const sizeStyles = {
@@ -42,20 +54,24 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <motion.button
-      whileHover={{ scale: 1.03 }}
-      whileTap={{ scale: 0.97 }}
-      className={`inline-flex items-center justify-center font-display tracking-wider uppercase transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      whileHover={{ scale: 1.02, y: -1 }}
+      whileTap={{ scale: 0.98 }}
+      onClick={handleRipple}
+      className={`relative overflow-hidden inline-flex items-center justify-center font-display tracking-wider uppercase transition-all duration-300 cursor-pointer ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...props}
     >
-      {isLoading ? (
-        <div className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-      ) : (
-        <>
-          {Icon && iconPosition === 'left' && <Icon className="w-4 h-4 shrink-0" />}
-          <span>{children}</span>
-          {Icon && iconPosition === 'right' && <Icon className="w-4 h-4 shrink-0" />}
-        </>
-      )}
+      {/* Ripple Animation Layer */}
+      {ripples.map((ripple) => (
+        <span
+          key={ripple.id}
+          style={{ left: ripple.x, top: ripple.y }}
+          className="absolute w-4 h-4 rounded-full bg-white/40 pointer-events-none transform -translate-x-1/2 -translate-y-1/2 animate-ping"
+        />
+      ))}
+
+      {Icon && iconPosition === 'left' && <Icon className="w-4 h-4 shrink-0" />}
+      <span className="relative z-10">{children}</span>
+      {Icon && iconPosition === 'right' && <Icon className="w-4 h-4 shrink-0" />}
     </motion.button>
   );
 };

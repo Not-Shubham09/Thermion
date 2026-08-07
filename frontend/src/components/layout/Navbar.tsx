@@ -1,99 +1,120 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Flame, Menu, Zap } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Flame, Menu, X, Zap } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 interface NavbarProps {
-  onToggleSidebar?: () => void;
-  onNavigate?: (tab: string) => void;
-  onLaunchPlatform: () => void;
+  onLaunch?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, onNavigate, onLaunchPlatform }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onLaunch }) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navLinks = [
+    { label: 'Home', href: '#home' },
+    { label: 'Technology', href: '#technology' },
+    { label: 'Simulation', href: '#simulation' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ];
+
   return (
-    <motion.nav
-      initial={{ y: -30, opacity: 0 }}
+    <motion.header
+      initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className="sticky top-0 z-50 w-full backdrop-blur-xl bg-white/75 border-b border-slate-200/80 px-6 lg:px-12 py-3.5 shadow-sm"
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'py-3 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-sm'
+          : 'py-5 bg-white/60 backdrop-blur-md border-b border-transparent'
+      }`}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
         
-        {/* Brand Emblem & Logo */}
-        <div
-          onClick={() => onNavigate && onNavigate('home')}
-          className="flex items-center space-x-3 cursor-pointer group"
-        >
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-md shadow-cyan-500/20 transition-transform group-hover:scale-105">
+        {/* Brand Emblem Logo */}
+        <a href="#home" className="flex items-center space-x-3 group">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-md shadow-cyan-500/20 transition-transform group-hover:scale-105">
             <Flame className="w-6 h-6 text-white" />
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-extrabold tracking-wider text-slate-900 font-display uppercase">
-                THERMION
-              </h1>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 border border-cyan-500/20">
-                v2.4
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-mono tracking-wide hidden sm:block">
-              Autonomous Battery Intelligence
-            </p>
+          <div className="flex flex-col">
+            <span className="text-xl font-extrabold tracking-wider text-slate-900 font-display uppercase">
+              THERMION
+            </span>
+            <span className="text-[10px] font-mono text-cyan-600 tracking-wide font-semibold hidden sm:inline">
+              Battery Intelligence
+            </span>
           </div>
-        </div>
+        </a>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center space-x-8 text-xs font-mono font-semibold text-slate-600">
-          <button
-            onClick={() => onNavigate && onNavigate('home')}
-            className="hover:text-cyan-600 transition-colors cursor-pointer"
-          >
-            TECHNOLOGY
-          </button>
-          <button
-            onClick={onLaunchPlatform}
-            className="hover:text-cyan-600 transition-colors cursor-pointer"
-          >
-            3D DIGITAL TWIN
-          </button>
-          <button
-            onClick={() => onNavigate && onNavigate('home')}
-            className="hover:text-cyan-600 transition-colors cursor-pointer"
-          >
-            PHYSICS ARCHITECTURE
-          </button>
-          <button
-            onClick={() => onNavigate && onNavigate('docs')}
-            className="hover:text-cyan-600 transition-colors cursor-pointer"
-          >
-            HANDBOOK
-          </button>
-        </div>
+        <nav className="hidden md:flex items-center space-x-8 text-xs font-mono font-semibold text-slate-600">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="hover:text-cyan-600 transition-colors uppercase tracking-wider"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
 
-        {/* Single Primary CTA Button & Drawer Trigger */}
+        {/* Right CTA Button & Mobile Trigger */}
         <div className="flex items-center space-x-3">
           <Button
             size="md"
             variant="primary"
             icon={Zap}
             iconPosition="right"
-            onClick={onLaunchPlatform}
+            onClick={onLaunch}
           >
-            LAUNCH THERMION
+            Launch
           </Button>
 
-          {onToggleSidebar && (
-            <button
-              onClick={onToggleSidebar}
-              className="md:hidden p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition-all cursor-pointer"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          )}
+          {/* Mobile Menu Toggle Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
 
       </div>
-    </motion.nav>
+
+      {/* Mobile Drawer Menu */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden bg-white/95 backdrop-blur-2xl border-b border-slate-200 px-6 py-4 space-y-3 font-mono text-sm"
+          >
+            {navLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 text-slate-700 hover:text-cyan-600 font-semibold"
+              >
+                {link.label}
+              </a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </motion.header>
   );
 };
 
