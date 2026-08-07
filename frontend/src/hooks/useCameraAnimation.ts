@@ -10,9 +10,10 @@ const cameraStages: CameraStage[] = [
   { progress: 0.00, pos: new THREE.Vector3(5.2, 3.2, 5.8), target: new THREE.Vector3(0, 0.3, 0) },
   { progress: 0.20, pos: new THREE.Vector3(6.5, 2.5, 3.0), target: new THREE.Vector3(0, 0.4, 0) },
   { progress: 0.40, pos: new THREE.Vector3(0.0, 2.0, 7.0), target: new THREE.Vector3(0, 0.4, 0) },
-  { progress: 0.60, pos: new THREE.Vector3(-5.5, 1.2, 3.5), target: new THREE.Vector3(0, 0.6, 0) },
-  { progress: 0.80, pos: new THREE.Vector3(0.0, 8.0, 1.5), target: new THREE.Vector3(0, 0.2, 0) },
-  { progress: 1.00, pos: new THREE.Vector3(0.0, -0.8, 5.0), target: new THREE.Vector3(0, 0.5, 0) },
+  { progress: 0.55, pos: new THREE.Vector3(-5.5, 1.2, 3.5), target: new THREE.Vector3(0, 0.6, 0) },
+  { progress: 0.70, pos: new THREE.Vector3(0.0, -0.4, 6.0), target: new THREE.Vector3(0, -0.4, 0) },
+  { progress: 0.85, pos: new THREE.Vector3(0.0, -0.6, 4.5), target: new THREE.Vector3(0, -0.5, 0) },
+  { progress: 1.00, pos: new THREE.Vector3(0.0, -0.8, 3.8), target: new THREE.Vector3(0, -0.7, 0) }
 ];
 
 export function getCameraState(progress: number) {
