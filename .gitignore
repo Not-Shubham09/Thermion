@@ -78,6 +78,7 @@ ai/datasets/*.mat
 ai/datasets/*.npz
 ai/datasets/*.npy
 ai/checkpoints/*.pt
+ai/checkpoints/**/*.pt
 ai/checkpoints/*.pth
 ai/checkpoints/*.ckpt
 ai/checkpoints/*.h5
