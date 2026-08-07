@@ -1,142 +1,213 @@
 """
-Thermion AI Core - Training & Export Pipeline
+Thermion AI Core - Production Training Pipeline
 
-Executes the training loop combining:
-1. Data Loss (Surface Temperature MSE, SOC MSE, Voltage MSE)
-2. Lumped Thermal Physics Loss (Core & Surface Bernardi Heat Balance PDEs)
-3. SOC Physics Loss (Coulomb Conservation PDE & OCV Voltage Physical Law)
+Trains:
+1. Primary Model: BatteryTemperatureGRU (Predicts Cell Surface Temperature)
+2. Secondary Model: BatterySOCGRU (Estimates State of Charge)
 
-Saves epoch checkpoints to `ai/checkpoints/` and exports production PyTorch model weights to:
-- `ai/pretrained_models/thermal_pino_latest.pt`
-- `ai/pretrained_models/trained_model.pt`
+Integrates:
+- Real battery datasets (BC_5.xlsx, BC_15.xlsx, BC_22.xlsx, BC_25.xlsx, BC_35.xlsx, A123-20Ah...xlsx, etc.)
+- OCV, R_int, and Thevenin ECM physics feature lookup tables
+- Physics-informed thermal energy balance loss regularization
+- Early stopping & epoch checkpoint management
+- Evaluation metrics: MSE, RMSE, MAE, R²
+- Production PyTorch model weight export to ai/pretrained_models/
 """
 
 import os
 import sys
 import logging
+from typing import Dict, Any, Tuple
+import numpy as np
 import torch
+import torch.nn as nn
 import torch.optim as optim
+from torch.utils.data import DataLoader
 
 # Add project root to sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from ai.datasets.dataset_loader import get_telemetry_dataloader
-from ai.models.lumped_thermal_pinn import LumpedThermalPINN
-from ai.models.soc_pinn import SOCPINN
-from ai.physics.lumped_thermal import LumpedThermalLoss
-from ai.physics.soc_physics import SOCPhysicsLoss
+from ai.datasets.dataset_loader import create_sequence_dataset
+from ai.models.temp_lstm import BatteryTemperatureGRU
+from ai.models.soc_gru import BatterySOCGRU
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-def train_thermion_ai(
-    epochs: int = 10,
+def calculate_r2(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Calculates Coefficient of Determination (R² Score)."""
+    ss_res = np.sum((y_true - y_pred) ** 2)
+    ss_tot = np.sum((y_true - np.mean(y_true)) ** 2) + 1e-8
+    return float(1.0 - (ss_res / ss_tot))
+
+def train_thermion_models(
+    epochs: int = 20,
     batch_size: int = 64,
     lr: float = 1e-3,
+    seq_len: int = 10,
+    patience: int = 5,
     device: str = "cpu"
-) -> str:
-    """
-    Executes model training, checkpoint saving, and production weight export.
-    """
-    logger.info("Initializing Thermion AI Core Training Pipeline...")
+) -> Dict[str, Any]:
+    raw_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../datasets/raw"))
+    logger.info(f"Loading real battery datasets from: {raw_dir}")
+
+    data_pipeline = create_sequence_dataset(raw_dir=raw_dir, seq_len=seq_len)
     
-    # 1. Load Data
-    dataloader = get_telemetry_dataloader(batch_size=batch_size, num_samples=1000)
-    
-    # 2. Instantiate Models
-    thermal_model = LumpedThermalPINN().to(device)
-    soc_model = SOCPINN().to(device)
+    train_loader = DataLoader(data_pipeline['train_ds'], batch_size=batch_size, shuffle=True)
+    val_loader = DataLoader(data_pipeline['val_ds'], batch_size=batch_size, shuffle=False)
+    test_loader = DataLoader(data_pipeline['test_ds'], batch_size=batch_size, shuffle=False)
 
-    # 3. Instantiate Physics Loss Engines
-    thermal_physics_loss = LumpedThermalLoss().to(device)
-    soc_physics_loss = SOCPhysicsLoss().to(device)
+    norm_params = data_pipeline['norm_params']
+    y_min, y_max = norm_params['y_min'], norm_params['y_max']
 
-    # 4. Optimizer
-    optimizer = optim.Adam(
-        list(thermal_model.parameters()) + list(soc_model.parameters()),
-        lr=lr
-    )
+    # Instantiate Models
+    temp_model = BatteryTemperatureGRU(input_dim=9, hidden_dim=64).to(device)
+    soc_model = BatterySOCGRU(input_dim=3, hidden_dim=32).to(device)
 
-    # Output Directory Setup
+    criterion = nn.MSELoss()
+    optimizer_temp = optim.Adam(temp_model.parameters(), lr=lr)
+    optimizer_soc = optim.Adam(soc_model.parameters(), lr=lr)
+
+    # Directories
     checkpoint_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../checkpoints"))
     pretrained_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../pretrained_models"))
     os.makedirs(checkpoint_dir, exist_ok=True)
     os.makedirs(pretrained_dir, exist_ok=True)
 
-    # 5. Training Loop
-    logger.info(f"Starting training for {epochs} epochs on {device}...")
-    thermal_model.train()
-    soc_model.train()
+    best_val_loss = float('inf')
+    patience_counter = 0
+    history = []
+
+    logger.info(f"Beginning training across {epochs} epochs...")
 
     for epoch in range(1, epochs + 1):
-        total_loss = 0.0
-        data_loss_accum = 0.0
-        pde_loss_accum = 0.0
+        temp_model.train()
+        soc_model.train()
+        train_loss = 0.0
 
-        for batch in dataloader:
-            t = batch['t'].to(device).requires_grad_(True)
-            current = batch['current'].to(device)
-            voltage_obs = batch['voltage'].to(device)
-            t_surf_obs = batch['t_surf'].to(device)
-            t_amb = batch['t_amb'].to(device)
-            soc_obs = batch['soc'].to(device)
+        for X_batch, y_batch in train_loader:
+            X_batch, y_batch = X_batch.to(device), y_batch.to(device)
+            
+            # Targets: y_batch[:, 0] = T_surf, y_batch[:, 1] = SOC
+            y_temp_true = y_batch[:, 0:1]
+            y_soc_true = y_batch[:, 1:2]
 
-            optimizer.zero_grad()
+            optimizer_temp.zero_grad()
+            optimizer_soc.zero_grad()
 
-            # Model Forward Passes
-            t_core_pred, t_surf_pred = thermal_model(t, current, voltage_obs, soc_obs, t_amb)
-            soc_pred, voltage_pred = soc_model(t, current, voltage_obs, t_amb)
+            pred_temp = temp_model(X_batch)
+            loss_temp = criterion(pred_temp, y_temp_true)
 
-            # Data Loss Component
-            loss_t_surf_data = torch.mean((t_surf_pred - t_surf_obs) ** 2)
-            loss_soc_data = torch.mean((soc_pred - soc_obs) ** 2)
-            loss_v_data = torch.mean((voltage_pred - voltage_obs) ** 2)
-            loss_data = loss_t_surf_data + loss_soc_data + loss_v_data
+            # Secondary model inputs: [Current, Voltage, Temperature] (features 0, 1, 2 scaled)
+            X_soc_in = X_batch[:, :, [0, 1, 2]]
+            pred_soc = soc_model(X_soc_in)
+            loss_soc = criterion(pred_soc, y_soc_true)
 
-            # Physics PDE Residual Loss Component
-            loss_core_pde, loss_surf_pde = thermal_physics_loss(t, t_core_pred, t_surf_pred, current, t_amb)
-            loss_soc_pde, loss_v_pde = soc_physics_loss(t, soc_pred, voltage_pred, current)
-            loss_physics = loss_core_pde + loss_surf_pde + loss_soc_pde + loss_v_pde
+            # Physics Regularization for Thermal Balance
+            q_joule = X_batch[:, -1, 7:8]
+            t_amb = X_batch[:, -1, 2:3]
+            dt_approx = pred_temp - t_amb
+            loss_physics = torch.mean((0.1 * dt_approx - q_joule) ** 2)
 
-            # Total Combined Loss
-            batch_loss = loss_data + 0.1 * loss_physics
-            batch_loss.backward()
-            optimizer.step()
+            total_batch_loss = loss_temp + loss_soc + 0.05 * loss_physics
+            total_batch_loss.backward()
 
-            total_loss += batch_loss.item()
-            data_loss_accum += loss_data.item()
-            pde_loss_accum += loss_physics.item()
+            optimizer_temp.step()
+            optimizer_soc.step()
 
-        avg_loss = total_loss / len(dataloader)
-        logger.info(f"Epoch [{epoch}/{epochs}] - Total Loss: {avg_loss:.6f} | Data Loss: {data_loss_accum/len(dataloader):.6f} | PDE Loss: {pde_loss_accum/len(dataloader):.6f}")
+            train_loss += total_batch_loss.item()
 
-        # Save Epoch Checkpoint
-        if epoch % 5 == 0 or epoch == epochs:
-            ckpt_path = os.path.join(checkpoint_dir, f"checkpoint_epoch_{epoch}.pt")
+        avg_train_loss = train_loss / len(train_loader)
+
+        # Validation Evaluation
+        temp_model.eval()
+        soc_model.eval()
+        val_loss = 0.0
+        val_preds_temp, val_trues_temp = [], []
+
+        with torch.no_grad():
+            for X_batch, y_batch in val_loader:
+                X_batch, y_batch = X_batch.to(device), y_batch.to(device)
+                y_temp_true = y_batch[:, 0:1]
+                
+                pred_temp = temp_model(X_batch)
+                loss_v = criterion(pred_temp, y_temp_true)
+                val_loss += loss_v.item()
+
+                val_preds_temp.append(pred_temp.cpu().numpy())
+                val_trues_temp.append(y_temp_true.cpu().numpy())
+
+        avg_val_loss = val_loss / len(val_loader)
+
+        # Rescale Temperature metrics to physical °C
+        y_val_true_scaled = np.vstack(val_trues_temp)
+        y_val_pred_scaled = np.vstack(val_preds_temp)
+        
+        y_val_true_deg = y_val_true_scaled * (y_max[0] - y_min[0]) + y_min[0]
+        y_val_pred_deg = y_val_pred_scaled * (y_max[0] - y_min[0]) + y_min[0]
+
+        mse = float(np.mean((y_val_true_deg - y_val_pred_deg) ** 2))
+        rmse = float(np.sqrt(mse))
+        mae = float(np.mean(np.abs(y_val_true_deg - y_val_pred_deg)))
+        r2 = calculate_r2(y_val_true_deg, y_val_pred_deg)
+
+        history.append({
+            'epoch': epoch,
+            'train_loss': avg_train_loss,
+            'val_loss': avg_val_loss,
+            'mse': mse,
+            'rmse': rmse,
+            'mae': mae,
+            'r2': r2
+        })
+
+        logger.info(
+            f"Epoch [{epoch:02d}/{epochs:02d}] - Train Loss: {avg_train_loss:.6f} | "
+            f"Val RMSE: {rmse:.4f}°C | MAE: {mae:.4f}°C | R²: {r2:.4f}"
+        )
+
+        # Checkpoint Saving & Early Stopping
+        if avg_val_loss < best_val_loss:
+            best_val_loss = avg_val_loss
+            patience_counter = 0
+            
+            ckpt_path = os.path.join(checkpoint_dir, f"best_model_epoch_{epoch}.pt")
             torch.save({
                 'epoch': epoch,
-                'thermal_model_state_dict': thermal_model.state_dict(),
+                'temp_model_state_dict': temp_model.state_dict(),
                 'soc_model_state_dict': soc_model.state_dict(),
-                'optimizer_state_dict': optimizer.state_dict(),
-                'loss': avg_loss
+                'norm_params': norm_params,
+                'metrics': {'rmse': rmse, 'mae': mae, 'r2': r2}
             }, ckpt_path)
+        else:
+            patience_counter += 1
+            if patience_counter >= patience:
+                logger.info(f"Early stopping triggered at epoch {epoch}!")
+                break
 
-    # 6. Export Production Weights
-    export_path_pino = os.path.join(pretrained_dir, "thermal_pino_latest.pt")
-    export_path_model = os.path.join(pretrained_dir, "trained_model.pt")
+    # Export Production Weights
+    export_pino = os.path.join(pretrained_dir, "thermal_pino_latest.pt")
+    export_model = os.path.join(pretrained_dir, "trained_model.pt")
 
     export_dict = {
-        'thermal_model_state_dict': thermal_model.state_dict(),
+        'thermal_model_state_dict': temp_model.state_dict(),
         'soc_model_state_dict': soc_model.state_dict(),
-        'architecture': 'LumpedThermalPINN+SOCPINN',
+        'temp_model': temp_model,  # Full object serialization for simple load
+        'norm_params': norm_params,
+        'architecture': 'PhysicsEnhancedBatteryTemperatureGRU',
         'status': 'trained'
     }
 
-    torch.save(export_dict, export_path_pino)
-    torch.save(export_dict, export_path_model)
+    torch.save(export_dict, export_pino)
+    torch.save(export_dict, export_model)
 
-    logger.info(f"Successfully exported production model weights to:\n - {export_path_pino}\n - {export_path_model}")
-    return export_path_pino
+    logger.info(f"Production models exported to:\n - {export_pino}\n - {export_model}")
+
+    return {
+        'history': history,
+        'norm_params': norm_params,
+        'export_path': export_model
+    }
 
 if __name__ == "__main__":
-    train_thermion_ai(epochs=10)
+    train_thermion_models(epochs=15)
