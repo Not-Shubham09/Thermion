@@ -22,7 +22,7 @@ interface Stage {
 const STAGES: Stage[] = [
   {
     id: 'vehicle',
-    fromP: 0.00,
+    fromP: 0.18,
     toP: 0.28,
     badge: 'STAGE 01 // COMPLETE VEHICLE',
     title: 'ELECTRIC VEHICLE',
@@ -72,6 +72,9 @@ export const ScrollStageUI: React.FC<ScrollStageUIProps> = ({ scrollProgress }) 
   }, [scrollProgress]);
 
   const t = DEFAULT_TELEMETRY;
+
+  // Don't show stage UI while HeroContent is still visible (< 15% scroll)
+  if (scrollProgress < 0.15) return null;
 
   return (
     <div className="fixed left-6 lg:left-12 top-1/2 -translate-y-1/2 z-20 pointer-events-none max-w-xs lg:max-w-sm">

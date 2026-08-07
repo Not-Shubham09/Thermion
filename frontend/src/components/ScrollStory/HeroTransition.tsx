@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 interface HeroTransitionProps {
   scrollProgress: number;
@@ -7,21 +6,24 @@ interface HeroTransitionProps {
 }
 
 export const HeroTransition: React.FC<HeroTransitionProps> = ({ scrollProgress, children }) => {
-  // Hero text fades out smoothly between scroll progress 0.0 and 0.18
-  const opacity = Math.max(0, 1 - scrollProgress * 5.5);
-  const yOffset = -scrollProgress * 120;
+  // Hero text fades out smoothly from 0% → 25% scroll (was 5.5× multiplier, way too fast)
+  const opacity = Math.max(0, Math.min(1, 1 - scrollProgress * 4));
+  const yOffset = -scrollProgress * 60;
+
+  if (opacity <= 0.01) return null; // Don't render when invisible
 
   return (
-    <motion.div
+    <div
       style={{
         opacity,
         transform: `translateY(${yOffset}px)`,
-        pointerEvents: opacity < 0.1 ? 'none' : 'auto'
+        pointerEvents: opacity < 0.1 ? 'none' : 'auto',
+        willChange: 'opacity, transform',
+        transition: 'opacity 0.15s ease-out, transform 0.15s ease-out',
       }}
-      className="transition-all duration-300 ease-out"
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 
