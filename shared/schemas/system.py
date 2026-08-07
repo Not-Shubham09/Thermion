@@ -5,7 +5,7 @@ Pydantic data models for the /api/v1/system/status diagnostic endpoint.
 """
 
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ApplicationInfo(BaseModel):
@@ -33,6 +33,7 @@ class PyTorchInfo(BaseModel):
 
 
 class ModelInfo(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
     model_loaded: bool
     model_path: str
     model_type: str
@@ -47,6 +48,7 @@ class ApiInfo(BaseModel):
 
 
 class SystemStatusResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
     application_info: ApplicationInfo
     system_info: SystemInfo
     pytorch_info: PyTorchInfo
