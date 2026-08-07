@@ -1,25 +1,105 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { HeroScene } from '../components/3d/HeroScene';
+import { FocusMode } from '../components/3d/HeroCamera';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { ScrollIndicator } from '../components/ui/ScrollIndicator';
-import { Flame, Zap, ShieldCheck, Cpu, ArrowRight, Activity, Eye, Layers } from 'lucide-react';
+import { Flame, Zap, ShieldCheck, Cpu, ArrowRight, Eye, Layers, Box, Crosshair, X } from 'lucide-react';
 
 interface HomePageProps {
   onLaunchPlatform: () => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
+  const [focusMode, setFocusMode] = useState<FocusMode>('HERO');
+  const [selectedCellId, setSelectedCellId] = useState<string | undefined>('CELL_1_4');
+
   return (
     <div className="relative w-full min-h-screen bg-[#09090b] text-slate-100 flex flex-col justify-between overflow-x-hidden">
       
-      {/* 3D R3F Background Scene */}
-      <HeroScene />
+      {/* Master 3D Hero R3F Scene */}
+      <HeroScene
+        focusMode={focusMode}
+        selectedCellId={selectedCellId}
+        onSelectCell={(id) => setSelectedCellId(id)}
+        coreTemp={38.4}
+      />
 
-      {/* Radial Gradient Backdrop Glow Overlay */}
+      {/* Radial Glow Overlay */}
       <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-950/20 via-[#09090b]/80 to-[#09090b] pointer-events-none" />
+
+      {/* View Mode Focus Switcher Toolbar */}
+      <div className="absolute top-20 right-6 z-20 flex flex-col space-y-2">
+        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest text-right">
+          3D CAMERA FOCUS:
+        </span>
+        <div className="flex flex-col space-y-1.5 bg-space-950/85 p-1.5 rounded-2xl border border-white/10 backdrop-blur-md">
+          {[
+            { id: 'HERO', label: 'Overview', icon: Box },
+            { id: 'VEHICLE', label: 'EV Chassis', icon: Eye },
+            { id: 'BATTERY', label: 'Battery Array', icon: Layers }
+          ].map((mode) => {
+            const Icon = mode.icon;
+            const isActive = focusMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                onClick={() => setFocusMode(mode.id as FocusMode)}
+                className={`flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/25'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{mode.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Interactive Selected Cell Inspector Overlay */}
+      {selectedCellId && (
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="absolute bottom-28 left-6 z-20 w-72 p-4 rounded-2xl glass-panel border border-cyan-500/30 shadow-2xl backdrop-blur-xl"
+        >
+          <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div className="flex items-center space-x-2 text-cyan-400">
+              <Crosshair className="w-4 h-4" />
+              <span className="text-xs font-mono font-bold uppercase">{selectedCellId} TELEMETRY</span>
+            </div>
+            <button
+              onClick={() => setSelectedCellId(undefined)}
+              className="text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="mt-3 space-y-2 font-mono text-xs">
+            <div className="flex justify-between">
+              <span className="text-slate-400">PINN Core Temp:</span>
+              <span className="font-bold text-amber-400">38.4°C</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Voltage:</span>
+              <span className="text-emerald-400">3.85 V</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Current Load:</span>
+              <span className="text-cyan-400">4.2 A</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Health (SOH):</span>
+              <span className="text-white">98.5%</span>
+            </div>
+          </div>
+        </motion.div>
+      )}
 
       {/* Hero Content Section */}
       <section className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-12 flex-1 flex flex-col justify-center min-h-[85vh]">
@@ -35,7 +115,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
             PINN/PINO AI ENGINE v2.4
           </Badge>
           <span className="text-xs font-mono text-slate-400 hidden sm:inline">
-            Solving 3D Heat Equations in Real-Time
+            Real-Time 3D Battery Core Physics
           </span>
         </motion.div>
 
@@ -148,7 +228,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
           <GlassPanel variant="glow" hoverEffect={true}>
             <div className="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 w-fit mb-4">
               <Cpu className="w-6 h-6" />
@@ -184,7 +263,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onLaunchPlatform }) => {
               High-performance Three.js & R3F visualizer rendering interactive 3D thermal mesh grids, exploded pack assemblies, and active cooling fluid streams.
             </p>
           </GlassPanel>
-
         </div>
       </section>
 
