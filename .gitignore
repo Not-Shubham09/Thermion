@@ -114,3 +114,5 @@ frontend/pnpm-debug.log*
 # ------------------------------------------------------------------------------
 *.log
 docker-compose.override.yml
+frontend/tesla_rendered_screenshot.png
+frontend/tesla_extracted/

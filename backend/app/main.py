@@ -1,32 +1,41 @@
 """
 Thermion — FastAPI Application Entry Point
-
-This is the main integration file owned by the Project Lead (Shubham).
-It wires all routes together and is the single point where the FastAPI app
-is instantiated. Gautam adds service logic inside backend/services/.
-Do NOT modify route signatures without updating shared/schemas/telemetry.py
-and notifying Hardik to update frontend TypeScript types.
 """
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
 import logging
 
-from backend.config.settings import settings
-from backend.api.routes import router
+try:
+    from backend.config.settings import settings
+except ImportError:
+    from app.config.settings import settings
 
+try:
+    from backend.api.routes import router as api_router
+except ImportError:
+    from app.api.routes import router as api_router
+
+from app.services.prediction_service import PredictionService
+
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("thermion")
+
+# Global services
+prediction_service: PredictionService = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown lifecycle hooks."""
-    logger.info(f"🔋 Thermion starting — device: {settings.inference_device}")
-    logger.info(f"📦 Model path: {settings.pretrained_model_path}")
+    global prediction_service
+    logger.info("Starting Thermion Backend Application...")
+    prediction_service = PredictionService()
+    logger.info("Thermion Backend started successfully")
     yield
-    logger.info("🔋 Thermion shutting down.")
+    logger.info("Shutting down Thermion Backend...")
 
 
 app = FastAPI(
@@ -39,26 +48,39 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS — allows React dev server (localhost:3000) and production origin
+# CORS — allows React dev server (localhost:5173, localhost:3000)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.allowed_origins,
+    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:3000", "*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount all API routes under /api/v1
-app.include_router(router, prefix="/api/v1")
+# Include API routes
+app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/", tags=["Health"])
 async def root():
     """Basic health check — confirms the server is running."""
-    return {"status": "ok", "platform": "Thermion", "version": "1.0.0"}
+    return {
+        "name": "Thermion API",
+        "service": "Thermion Backend",
+        "status": "running",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/health"
+    }
 
 
 @app.get("/health", tags=["Health"])
 async def health():
-    """Deployment health probe used by Docker Compose and CI."""
+    """Deployment health probe."""
     return {"status": "healthy"}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
