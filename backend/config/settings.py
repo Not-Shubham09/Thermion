@@ -7,7 +7,10 @@ Copy .env.example → .env and fill in values before running.
 Owned by: Project Lead (Shubham) — integration concern.
 """
 
-from pydantic_settings import BaseSettings
+try:
+    from pydantic_settings import BaseSettings
+except ImportError:
+    from pydantic import BaseModel as BaseSettings
 from typing import List
 
 
