@@ -92,3 +92,33 @@ def test_custom_exception_handling():
     assert data_500["error_code"] == "INTERNAL_SERVER_ERROR"
     assert "unexpected internal server error" in data_500["message"]
     assert data_500["request_id"] is not None
+
+
+def test_system_status_endpoint():
+    response = client.get("/api/v1/system/status")
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert data["status"] == "success"
+    assert "application_info" in data
+    assert data["application_info"]["application_name"] == "Thermion Backend"
+    assert "uptime_seconds" in data["application_info"]
+    assert data["application_info"]["uptime_seconds"] >= 0.0
+
+    assert "system_info" in data
+    assert "python_version" in data["system_info"]
+    assert "operating_system" in data["system_info"]
+
+    assert "pytorch_info" in data
+    assert "torch_installed" in data["pytorch_info"]
+    assert "cuda_available" in data["pytorch_info"]
+
+    assert "model_info" in data
+    assert "model_loaded" in data["model_info"]
+
+    assert "api_info" in data
+    assert "api_version" in data["api_info"]
+    assert data["api_info"]["total_registered_routes"] > 0
+
+    assert data["health_summary"] in ["HEALTHY", "WARNING", "ERROR"]
+

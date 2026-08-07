@@ -6,11 +6,10 @@ Future endpoint routers (prediction, safety agent, health, recommendations) will
 """
 
 from fastapi import APIRouter
+from backend.api.v1.endpoints import router as endpoints_router
 
 api_v1_router = APIRouter()
 
-# Future endpoints will be registered here:
-# api_v1_router.include_router(predict_router, prefix="/predict", tags=["Prediction"])
-# api_v1_router.include_router(analysis_router, prefix="/analysis", tags=["Safety Agent"])
-# api_v1_router.include_router(recommendation_router, prefix="/recommendation", tags=["Recommendations"])
-# api_v1_router.include_router(health_router, prefix="/health", tags=["Battery Health"])
+# Mount endpoints router
+api_v1_router.include_router(endpoints_router)
+

@@ -15,6 +15,14 @@ from shared.schemas.battery import (
     HealthRequest,
     HealthResponse,
 )
+from shared.schemas.system import (
+    ApplicationInfo,
+    SystemInfo,
+    PyTorchInfo,
+    ModelInfo,
+    ApiInfo,
+    SystemStatusResponse,
+)
 
 __all__ = [
     "PredictRequest",
@@ -26,4 +34,11 @@ __all__ = [
     "RecommendationResponse",
     "HealthRequest",
     "HealthResponse",
+    "ApplicationInfo",
+    "SystemInfo",
+    "PyTorchInfo",
+    "ModelInfo",
+    "ApiInfo",
+    "SystemStatusResponse",
 ]
+

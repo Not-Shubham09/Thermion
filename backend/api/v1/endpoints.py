@@ -5,7 +5,7 @@ Defines REST API routes for model temperature prediction, battery safety agent a
 control recommendations, and state-of-health degradation forecasting.
 """
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Request
 
 from backend.models.schemas import (
     PredictRequest,
@@ -16,11 +16,13 @@ from backend.models.schemas import (
     RecommendationResponse,
     HealthRequest,
     HealthResponse,
+    SystemStatusResponse,
 )
 from backend.services.prediction import PredictionService
 from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
+from backend.services.system_status import SystemStatusService
 
 router = APIRouter()
 
@@ -29,6 +31,8 @@ prediction_service = PredictionService()
 safety_agent = BatterySafetyAgent()
 recommendation_engine = RecommendationEngine()
 health_agent = BatteryHealthAgent()
+system_status_service = SystemStatusService()
+
 
 
 @router.post(
@@ -106,3 +110,26 @@ def evaluate_health(payload: HealthRequest) -> HealthResponse:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Health analysis error: {str(e)}"
         )
+
+
+@router.get(
+    "/system/status",
+    response_model=SystemStatusResponse,
+    status_code=status.HTTP_200_OK,
+    summary="System Diagnostics & Runtime Status",
+    description="Returns detailed runtime diagnostics including PyTorch state, hardware memory, uptime, and route counts."
+)
+def get_system_status(request: Request) -> SystemStatusResponse:
+    try:
+        is_loaded = getattr(prediction_service, "model", None) is not None
+        result = system_status_service.get_system_status(
+            app=request.app,
+            model_loaded=is_loaded
+        )
+        return SystemStatusResponse(**result)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"System status diagnostic error: {str(e)}"
+        )
+
