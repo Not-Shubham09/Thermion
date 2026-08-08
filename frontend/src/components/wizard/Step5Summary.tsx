@@ -6,7 +6,7 @@ import { Button } from '../ui/Button';
 interface Step5Props {
   config: FullSystemConfig;
   onGoToStep: (step: number) => void;
-  onStartSimulation: () => void;
+  onStartSimulation: (config: FullSystemConfig) => void;
 }
 
 export const Step5Summary: React.FC<Step5Props> = ({ config, onGoToStep, onStartSimulation }) => {
@@ -102,7 +102,7 @@ export const Step5Summary: React.FC<Step5Props> = ({ config, onGoToStep, onStart
           variant="primary"
           icon={Play}
           iconPosition="right"
-          onClick={onStartSimulation}
+          onClick={() => onStartSimulation(config)}
           className="shadow-2xl shadow-emerald-500/30 font-bold tracking-wide"
         >
           START SIMULATION PLATFORM

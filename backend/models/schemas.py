@@ -75,6 +75,26 @@ class PredictionRequest(BaseModel):
         }
 
 
+class ProvenanceMetadata(BaseModel):
+    """Metadata detailing data origins for scientific transparency."""
+    predicted_temperature: str = Field(
+        "DIRECT_AI_OUTPUT",
+        description="Scalar surface temperature prediction from PyTorch BatteryTemperatureGRU model"
+    )
+    temperature_distribution: str = Field(
+        "ANALYTICAL_SPATIAL_PROJECTION",
+        description="Analytical exponential spatial decay projection across 75 static (x,y,z) nodes"
+    )
+    max_temp: str = Field(
+        "DERIVED_FROM_SPATIAL_FIELD",
+        description="Maximum hotspot value derived from projected 75-node spatial grid"
+    )
+    avg_temp: str = Field(
+        "DERIVED_FROM_SPATIAL_FIELD",
+        description="Volume-averaged spatial mean derived from projected 75-node spatial grid"
+    )
+
+
 class PredictionResponse(BaseModel):
     """Output structure returned by the ML thermal prediction model."""
     max_temp: float = Field(..., description="Maximum predicted core temperature (°C)")
@@ -84,6 +104,10 @@ class PredictionResponse(BaseModel):
     )
     status: Literal["success", "error"] = Field(default="success", description="Prediction status flag")
     inference_time_ms: Optional[float] = Field(default=None, description="Model inference time in milliseconds")
+    provenance: Optional[ProvenanceMetadata] = Field(
+        default_factory=ProvenanceMetadata,
+        description="Scientific data provenance metadata describing direct AI vs derived values"
+    )
 
     class Config:
         json_schema_extra = {

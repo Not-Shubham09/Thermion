@@ -140,3 +140,46 @@ def get_system_status(request: Request) -> SystemStatusResponse:
             detail=f"System status diagnostic error: {str(e)}"
         )
 
+
+# ── Vehicle Connectivity Endpoints ──────────────────────────────────────────
+
+from backend.services.vehicle_connection import vehicle_manager
+
+@router.get(
+    "/vehicle/status",
+    status_code=status.HTTP_200_OK,
+    summary="Get Vehicle Connection Status & VIN",
+    description="Returns active vehicle telemetry source, VIN, signal strength, and hardware readiness."
+)
+def get_vehicle_connection_status():
+    return vehicle_manager.get_vehicle_status()
+
+
+@router.post(
+    "/vehicle/connect",
+    status_code=status.HTTP_200_OK,
+    summary="Connect Vehicle Data Source",
+    description="Switches active data source to SIMULATION, MANUAL, CSV, or BLUETOOTH_OBD2."
+)
+def connect_vehicle_source(payload: dict):
+    try:
+        conn_type = payload.get("connection_type", "SIMULATION")
+        data_payload = payload.get("payload", {})
+        return vehicle_manager.set_connection_type(conn_type, data_payload)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Vehicle connection error: {str(e)}"
+        )
+
+
+@router.get(
+    "/vehicle/stream",
+    status_code=status.HTTP_200_OK,
+    summary="Stream Vehicle Telemetry Frame",
+    description="Fetches the latest telemetry frame from the active vehicle provider."
+)
+def stream_vehicle_telemetry():
+    return vehicle_manager.get_telemetry_frame()
+
+

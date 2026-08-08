@@ -9,10 +9,12 @@ import Step4Simulation from './Step4Simulation';
 import Step5Summary from './Step5Summary';
 import { Button } from '../ui/Button';
 
+import { FullSystemConfig } from '../../types/config';
+
 interface ConfigWizardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onStartSimulation: () => void;
+  onStartSimulation: (config: FullSystemConfig) => void;
 }
 
 export const ConfigWizardModal: React.FC<ConfigWizardModalProps> = ({
@@ -147,7 +149,7 @@ export const ConfigWizardModal: React.FC<ConfigWizardModalProps> = ({
               <Button
                 size="sm"
                 variant="primary"
-                onClick={onStartSimulation}
+                onClick={() => onStartSimulation(config)}
               >
                 START SIMULATION
               </Button>

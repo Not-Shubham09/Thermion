@@ -64,7 +64,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Top Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-4">
         <MetricCard
-          label="PINN Peak Core"
+          label="Peak Core Temp"
           value={coreTemp}
           unit="°C"
           icon={Flame}

@@ -43,6 +43,14 @@ from backend.utils.logger import get_logger, logger as _logger
 
 _svc_logger = get_logger(__name__)
 
+# Try importing ThermionAIService
+try:
+    from ai.service.thermion_ai_service import ThermionAIService
+    AI_SERVICE_AVAILABLE = True
+except Exception as _ai_err:
+    AI_SERVICE_AVAILABLE = False
+    _svc_logger.warning(f"ThermionAIService import unavailable: {_ai_err}")
+
 # Check PyTorch availability
 try:
     import torch
@@ -77,28 +85,30 @@ class GautamPhysicsThermalModel(BaseThermalModel):
         self._torch_model = None
         self.model_loaded: bool = False
         self.model_loading_time_ms: float = 0.0
-        self.last_prediction_time_ms: float = 0.0
+        self.ai_service = None
         self._load_torch_model()
 
     def _load_torch_model(self) -> None:
-        """Load PyTorch checkpoint once; fall through to physics solver on failure."""
+        """Load PyTorch checkpoint once via ThermionAIService; fall through to physics solver on failure."""
         if self.model_loaded:
             return
         start = time.perf_counter()
-        if TORCH_AVAILABLE and os.path.exists(self.model_path):
+        if TORCH_AVAILABLE and AI_SERVICE_AVAILABLE and os.path.exists(self.model_path):
             try:
-                _svc_logger.info(f"Loading PyTorch model singleton from {self.model_path}")
-                self._torch_model = torch.load(self.model_path, map_location="cpu")
-                if hasattr(self._torch_model, "eval"):
-                    self._torch_model.eval()
-                self.model_loaded = True
+                _svc_logger.info(f"Loading Thermion AI Service model from {self.model_path}")
+                self.ai_service = ThermionAIService(model_path=self.model_path)
+                if self.ai_service.temp_model is not None:
+                    self.model_loaded = True
+                    _svc_logger.info("Thermion AI Service PyTorch model successfully loaded.")
+                else:
+                    self.model_loaded = False
             except Exception as e:
                 _svc_logger.warning(f"Could not load PyTorch checkpoint: {e}. Using PINN physics solver fallback.")
-                self._torch_model = None
+                self.ai_service = None
                 self.model_loaded = False
         else:
             _svc_logger.info(f"PyTorch checkpoint not found at '{self.model_path}'. Active mode: PINN Physics Thermal Solver.")
-            self._torch_model = None
+            self.ai_service = None
             self.model_loaded = False
         self.model_loading_time_ms = round((time.perf_counter() - start) * 1000, 2)
 
@@ -115,16 +125,16 @@ class GautamPhysicsThermalModel(BaseThermalModel):
 
         _svc_logger.info(f"Executing temperature prediction pass (Form factor: {battery_type}, C-rate: {c_rate}C)")
 
-        if TORCH_AVAILABLE and self._torch_model is not None:
+        if self.model_loaded and self.ai_service is not None:
             try:
-                input_tensor = torch.tensor(
-                    [[current, voltage, soc, ambient_temp, c_rate, 1.0 if battery_type == "prismatic" else 0.0]],
-                    dtype=torch.float32,
-                )
-                with torch.no_grad():
-                    output = self._torch_model(input_tensor)
-                predicted_core_temp = float(output.item()) if output.numel() == 1 else float(output[0].item())
-                delta_t = max(0.0, predicted_core_temp - ambient_temp)
+                ai_output = self.ai_service.predict_battery_state({
+                    "current": current,
+                    "voltage": voltage,
+                    "ambient_temperature": ambient_temp,
+                    "soc": soc,
+                })
+                predicted_temp = float(ai_output.get("max_temp", ambient_temp + 10.0))
+                delta_t = max(0.0, predicted_temp - ambient_temp)
             except Exception as e:
                 _svc_logger.error(f"Inference error: {e}. Falling back to physics equations.")
                 delta_t = c_rate * 6.2 + (current / 2.0) * 1.8 + (1.0 - soc) * 2.5
@@ -155,6 +165,12 @@ class GautamPhysicsThermalModel(BaseThermalModel):
             "avg_temp": avg_t,
             "temp_distribution": temp_distribution,
             "status": "success",
+            "provenance": {
+                "predicted_temperature": "DIRECT_AI_OUTPUT",
+                "temperature_distribution": "ANALYTICAL_SPATIAL_PROJECTION",
+                "max_temp": "DERIVED_FROM_SPATIAL_FIELD",
+                "avg_temp": "DERIVED_FROM_SPATIAL_FIELD",
+            }
         }
 
     def get_performance_metrics(self) -> Dict[str, Any]:

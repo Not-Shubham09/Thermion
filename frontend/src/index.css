@@ -4,13 +4,17 @@
 
 @layer base {
   :root {
-    --bg-primary: #040507;
-    --bg-panel: rgba(11, 16, 32, 0.8);
-    --panel-border: rgba(255, 255, 255, 0.1);
-    --accent-cyan: #06b6d4;
-    --accent-blue: #0070f3;
-    --accent-amber: #f59e0b;
-    --accent-red: #ef4444;
+    --bg-primary: #050608;
+    --bg-panel: #101419;
+    --bg-card: #171D25;
+    --panel-border: rgba(255, 255, 255, 0.05);
+    --accent-cyan: #3FD8FF;
+    --accent-blue: #5A8CFF;
+    --accent-success: #00D27A;
+    --accent-warning: #FFB84D;
+    --accent-critical: #FF4F5E;
+    --text-primary: #F6F8FA;
+    --text-secondary: #9DA8B5;
   }
 
   html {
@@ -18,20 +22,21 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background-color: #040507;
+    background-color: #050608;
   }
 
   body {
-    background-color: #040507;
+    background-color: #050608;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #f8fafc;
-    line-height: 1.6;
+    color: #F6F8FA;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', 'Inter', system-ui, sans-serif;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
   *, *::before, *::after {
@@ -39,57 +44,42 @@
   }
 }
 
-/* Dark Glassmorphism Panel Styling */
-.glass-panel {
-  background: rgba(11, 16, 32, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5);
+/* Apple/Tesla Dark Studio Panels */
+.tesla-panel {
+  background: rgba(16, 20, 25, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
 }
 
-.glass-panel-glow {
-  background: rgba(11, 16, 32, 0.85);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(6, 182, 212, 0.35);
-  box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+.tesla-card {
+  background: #171D25;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
-.glass-panel-warning {
-  background: rgba(11, 16, 32, 0.9);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  box-shadow: 0 0 30px rgba(245, 158, 11, 0.2);
+.tesla-card-accent {
+  background: #171D25;
+  border: 1px solid rgba(63, 216, 255, 0.3);
+  box-shadow: 0 0 25px rgba(63, 216, 255, 0.15);
 }
 
-.glass-panel-critical {
-  background: rgba(11, 16, 32, 0.92);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  box-shadow: 0 0 35px rgba(239, 68, 68, 0.25);
-}
-
-/* Custom Luxury Scrollbar */
+/* Custom Minimal Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #040507;
+  background: #050608;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #171D25;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
-}
-
-/* Heat Map Gradients */
-.thermal-gradient-bg {
-  background: linear-gradient(90deg, #1e3a8a 0%, #0284c7 25%, #10b981 50%, #f59e0b 75%, #ef4444 100%);
+  background: #3FD8FF;
 }

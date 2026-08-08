@@ -2,21 +2,38 @@ from fastapi import APIRouter, HTTPException, status
 from typing import List, Optional
 from datetime import datetime
 
-from app.models.schemas import (
-    TelemetryInput,
-    PredictionResponse,
-    SafetyAnalysisResponse,
-    RecommendationResponse,
-    HealthResponse,
-    HealthRequest,
-    RiskLevel,
-    VoxelNode,
-    CellGeometry,
-)
-from app.services.prediction_service import PredictionService
-from app.services.battery_agent import BatterySafetyAgent
-from app.services.health_agent import BatteryHealthAgent
-from app.services.recommendation_engine import RecommendationEngine
+try:
+    from backend.app.models.schemas import (
+        TelemetryInput,
+        PredictionResponse,
+        SafetyAnalysisResponse,
+        RecommendationResponse,
+        HealthResponse,
+        HealthRequest,
+        RiskLevel,
+        VoxelNode,
+        CellGeometry,
+    )
+    from backend.app.services.prediction_service import PredictionService
+    from backend.app.services.battery_agent import BatterySafetyAgent
+    from backend.app.services.health_agent import BatteryHealthAgent
+    from backend.app.services.recommendation_engine import RecommendationEngine
+except ImportError:
+    from app.models.schemas import (
+        TelemetryInput,
+        PredictionResponse,
+        SafetyAnalysisResponse,
+        RecommendationResponse,
+        HealthResponse,
+        HealthRequest,
+        RiskLevel,
+        VoxelNode,
+        CellGeometry,
+    )
+    from app.services.prediction_service import PredictionService
+    from app.services.battery_agent import BatterySafetyAgent
+    from app.services.health_agent import BatteryHealthAgent
+    from app.services.recommendation_engine import RecommendationEngine
 
 router = APIRouter(prefix="/api/v1")
 

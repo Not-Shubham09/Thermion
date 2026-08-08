@@ -1,6 +1,7 @@
-import React from 'react';
-import { Play, Pause, RefreshCw, Flame, Cpu, ShieldAlert, Zap, Layers } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Play, Pause, RefreshCw, Flame, Cpu, ShieldAlert, Zap, Layers, Wifi } from 'lucide-react';
 import { CellGeometry, CyclingPreset, RiskLevel } from '../types/telemetry';
+import { VehicleConnectionManager, VehicleStatusInfo } from '../services/vehicleConnectionManager';
 
 interface HeaderProps {
   geometry: CellGeometry;
@@ -25,6 +26,14 @@ export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onTabChange
 }) => {
+  const [vStatus, setVStatus] = useState<VehicleStatusInfo>(() => VehicleConnectionManager.getStatus());
+
+  useEffect(() => {
+    return VehicleConnectionManager.subscribe(setVStatus);
+  }, []);
+
+  const badge = VehicleConnectionManager.getStatusBadgeLabel();
+
   return (
     <header className="sticky top-0 z-50 glass-panel border-b border-white/10 px-4 lg:px-8 py-3 transition-all">
       <div className="max-w-[1800px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
@@ -40,12 +49,12 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="text-xl font-bold tracking-wider text-white font-display uppercase">
                 THERMION
               </h1>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                v2.4 PINN-CORE
+              <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${badge.color}`}>
+                {badge.label}
               </span>
             </div>
             <p className="text-xs text-slate-400 tracking-wide">
-              Autonomous Battery Intelligence Platform
+              Autonomous Battery Intelligence Platform · VIN: {vStatus.vin}
             </p>
           </div>
         </div>

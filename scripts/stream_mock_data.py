@@ -22,6 +22,9 @@ import sys
 
 API_BASE = "http://localhost:8000/api/v1"
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # ── Cycling profile presets ───────────────────────────────────────────────────
 
 def fast_charge_profile(t: float) -> dict:

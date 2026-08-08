@@ -17,7 +17,10 @@ try:
 except ImportError:
     from app.api.routes import router as api_router
 
-from app.services.prediction_service import PredictionService
+try:
+    from backend.app.services.prediction_service import PredictionService
+except ImportError:
+    from app.services.prediction_service import PredictionService
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

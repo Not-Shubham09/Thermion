@@ -1,119 +1,176 @@
+/**
+ * Thermion — Unified API Service
+ *
+ * All backend communication flows through this service.
+ * Falls back to MockApiService when the backend is unreachable.
+ */
+
 import {
   TelemetryInput,
   PredictionResponse,
   SafetyAnalysisResponse,
   RecommendationResponse,
-  HealthResponse
+  HealthResponse,
 } from '../types/telemetry';
+import { SystemStatusResponse } from '../types/system';
 import { MockApiService } from './mockApi';
+import { API_BASE_URL } from '../config';
 
-const BACKEND_URL = '/api/v1';
+/** Lightweight typed fetch wrapper — never throws, returns null on failure */
+async function apiFetch<T>(
+  path: string,
+  options?: RequestInit
+): Promise<{ data: T; ok: true } | { data: null; ok: false; error: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+    if (!res.ok) {
+      return { data: null, ok: false, error: `${res.status} ${res.statusText}` };
+    }
+    const json = (await res.json()) as T;
+    return { data: json, ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
+    return { data: null, ok: false, error: message };
+  }
+}
 
 export class ApiService {
-  private static useMockMode = true;
+  private static _useMock = false;
+  private static _lastBackendOk = true;
 
-  public static setMockMode(enable: boolean) {
-    this.useMockMode = enable;
+  public static setMockMode(enable: boolean): void {
+    this._useMock = enable;
   }
 
   public static isMockMode(): boolean {
-    return this.useMockMode;
+    return this._useMock;
   }
 
-  /**
-   * Fetch 3D Voxel Core Prediction
-   */
+  /** Whether the most recent backend call succeeded */
+  public static get isBackendConnected(): boolean {
+    return this._lastBackendOk;
+  }
+
+  // ── Prediction ──────────────────────────────────────────────────────────
+
   public static async predict(input: TelemetryInput): Promise<PredictionResponse> {
-    if (this.useMockMode) {
-      return MockApiService.generatePrediction(input);
-    }
+    if (this._useMock) return MockApiService.generatePrediction(input);
 
-    try {
-      const response = await fetch(`${BACKEND_URL}/predict`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input)
-      });
-      if (!response.ok) throw new Error(`Backend error: ${response.statusText}`);
-      return await response.json();
-    } catch (err) {
-      console.warn('Backend unavailable, falling back to Physics Mock API', err);
-      return MockApiService.generatePrediction(input);
+    const res = await apiFetch<PredictionResponse>('/predict', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
     }
+    this._lastBackendOk = false;
+    return MockApiService.generatePrediction(input);
   }
 
-  /**
-   * Fetch Safety Agent Analysis
-   */
-  public static async analyzeSafety(input: TelemetryInput, prediction: PredictionResponse): Promise<SafetyAnalysisResponse> {
-    if (this.useMockMode) {
-      return MockApiService.generateSafetyAnalysis(input, prediction);
-    }
+  // ── Safety Analysis ─────────────────────────────────────────────────────
 
-    try {
-      const response = await fetch(`${BACKEND_URL}/analysis`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          max_temp: prediction.max_temp,
-          c_rate: input.c_rate,
-          battery_type: input.battery_type
-        })
-      });
-      if (!response.ok) throw new Error(`Backend error: ${response.statusText}`);
-      return await response.json();
-    } catch (err) {
-      return MockApiService.generateSafetyAnalysis(input, prediction);
+  public static async analyzeSafety(
+    input: TelemetryInput,
+    prediction: PredictionResponse
+  ): Promise<SafetyAnalysisResponse> {
+    if (this._useMock) return MockApiService.generateSafetyAnalysis(input, prediction);
+
+    const res = await apiFetch<SafetyAnalysisResponse>('/analysis', {
+      method: 'POST',
+      body: JSON.stringify({
+        max_temp: prediction.max_temp,
+        c_rate: input.c_rate,
+        battery_type: input.battery_type,
+      }),
+    });
+
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
     }
+    this._lastBackendOk = false;
+    return MockApiService.generateSafetyAnalysis(input, prediction);
   }
 
-  /**
-   * Fetch Control Recommendation
-   */
-  public static async getRecommendation(safety: SafetyAnalysisResponse, input: TelemetryInput): Promise<RecommendationResponse> {
-    if (this.useMockMode) {
-      return MockApiService.generateRecommendation(safety, input);
-    }
+  // ── Recommendation ──────────────────────────────────────────────────────
 
-    try {
-      const response = await fetch(`${BACKEND_URL}/recommendation`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          risk_level: safety.risk_level,
-          current: input.current,
-          c_rate: input.c_rate
-        })
-      });
-      if (!response.ok) throw new Error(`Backend error: ${response.statusText}`);
-      return await response.json();
-    } catch (err) {
-      return MockApiService.generateRecommendation(safety, input);
+  public static async getRecommendation(
+    safety: SafetyAnalysisResponse,
+    input: TelemetryInput
+  ): Promise<RecommendationResponse> {
+    if (this._useMock) return MockApiService.generateRecommendation(safety, input);
+
+    const res = await apiFetch<RecommendationResponse>('/recommendation', {
+      method: 'POST',
+      body: JSON.stringify({
+        risk_level: safety.risk_level,
+        current: input.current,
+        c_rate: input.c_rate,
+      }),
+    });
+
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
     }
+    this._lastBackendOk = false;
+    return MockApiService.generateRecommendation(safety, input);
   }
 
-  /**
-   * Fetch Health SOH Metrics
-   */
-  public static async getHealth(batteryId: string, cycles: number, avgTemp: number): Promise<HealthResponse> {
-    if (this.useMockMode) {
-      return MockApiService.generateHealthData(batteryId, cycles, avgTemp);
-    }
+  // ── Health (SOH) ────────────────────────────────────────────────────────
 
+  public static async getHealth(
+    batteryId: string,
+    cycles: number,
+    avgTemp: number
+  ): Promise<HealthResponse> {
+    if (this._useMock) return MockApiService.generateHealthData(batteryId, cycles, avgTemp);
+
+    const res = await apiFetch<HealthResponse>('/health', {
+      method: 'POST',
+      body: JSON.stringify({
+        battery_id: batteryId,
+        cumulative_cycles: cycles,
+        average_operating_temp: avgTemp,
+      }),
+    });
+
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    this._lastBackendOk = false;
+    return MockApiService.generateHealthData(batteryId, cycles, avgTemp);
+  }
+
+  // ── System Status ───────────────────────────────────────────────────────
+
+  public static async getSystemStatus(): Promise<SystemStatusResponse | null> {
+    const res = await apiFetch<SystemStatusResponse>('/system/status');
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    this._lastBackendOk = false;
+    return null;
+  }
+
+  // ── Basic Health Check ──────────────────────────────────────────────────
+
+  public static async checkBackendHealth(): Promise<boolean> {
     try {
-      const response = await fetch(`${BACKEND_URL}/health`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          battery_id: batteryId,
-          cumulative_cycles: cycles,
-          average_operating_temp: avgTemp
-        })
-      });
-      if (!response.ok) throw new Error(`Backend error: ${response.statusText}`);
-      return await response.json();
-    } catch (err) {
-      return MockApiService.generateHealthData(batteryId, cycles, avgTemp);
+      const baseUrl = API_BASE_URL.replace('/api/v1', '');
+      const res = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(3000) });
+      this._lastBackendOk = res.ok;
+      return res.ok;
+    } catch {
+      this._lastBackendOk = false;
+      return false;
     }
   }
 }

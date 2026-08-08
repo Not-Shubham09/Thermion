@@ -10,7 +10,10 @@ import math
 from typing import Dict, Any, List
 from datetime import datetime
 
-from app.models.schemas import TelemetryInput, PredictionResponse, VoxelNode, CellGeometry
+try:
+    from backend.app.models.schemas import TelemetryInput, PredictionResponse, VoxelNode, CellGeometry
+except ImportError:
+    from app.models.schemas import TelemetryInput, PredictionResponse, VoxelNode, CellGeometry
 
 logger = logging.getLogger(__name__)
 
