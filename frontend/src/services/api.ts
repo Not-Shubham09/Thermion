@@ -11,6 +11,7 @@ import {
   SafetyAnalysisResponse,
   RecommendationResponse,
   HealthResponse,
+  FleetFilterResponse,
 } from '../types/telemetry';
 import { SystemStatusResponse } from '../types/system';
 import { MockApiService } from './mockApi';
@@ -172,5 +173,29 @@ export class ApiService {
       this._lastBackendOk = false;
       return false;
     }
+  }
+
+  // ── Fleet Filtering Endpoint ────────────────────────────────────────────
+
+  public static async filterFleet(
+    soh: string = 'ALL',
+    risk: string = 'ALL',
+    rul: string = 'ALL',
+    search: string = ''
+  ): Promise<FleetFilterResponse | null> {
+    const query = new URLSearchParams({
+      soh: soh.toUpperCase(),
+      risk: risk.toUpperCase(),
+      rul: rul.toUpperCase(),
+      search: search.trim(),
+    }).toString();
+
+    const res = await apiFetch<FleetFilterResponse>(`/health/fleet?${query}`);
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    this._lastBackendOk = false;
+    return null;
   }
 }

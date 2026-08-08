@@ -303,4 +303,32 @@ __all__ = [
     "HealthRequest", "HealthResponse",
     # System (Gautam)
     "ApplicationInfo", "SystemInfo", "PyTorchInfo", "ModelInfo", "ApiInfo", "SystemStatusResponse",
+    # Fleet Filters
+    "BatteryFleetItem", "FleetFilterResponse",
 ]
+
+
+# ── 7. Battery Fleet Filter Schemas ──────────────────────────────────────────
+
+class BatteryFleetItem(BaseModel):
+    """Single battery cell/pack record in the fleet monitoring dataset."""
+    battery_id: str = Field(..., description="Unique cell or pack identifier")
+    battery_type: str = Field("18650", description="Battery form factor geometry")
+    state_of_health_pct: float = Field(..., ge=0.0, le=100.0, description="SOH percentage [0-100]")
+    soh_status: Literal["HEALTHY", "WARNING", "CRITICAL"] = Field(..., description="SOH classification")
+    risk_level: Literal["NORMAL", "SAFE", "WARNING", "CRITICAL"] = Field(..., description="Thermal risk classification")
+    remaining_useful_life_cycles: int = Field(..., ge=0, description="RUL remaining cycles")
+    rul_category: Literal["HIGH", "MEDIUM", "LOW"] = Field(..., description="RUL category")
+    voltage: float = Field(..., description="Operating voltage (V)")
+    current: float = Field(..., description="Operating current (A)")
+    max_temp: float = Field(..., description="Peak core temperature (°C)")
+    cumulative_cycles: int = Field(..., ge=0, description="Total completed charge cycles")
+
+
+class FleetFilterResponse(BaseModel):
+    """Response returned by /api/v1/health/fleet filtering API."""
+    total_count: int = Field(..., description="Total battery records in dataset")
+    filtered_count: int = Field(..., description="Number of battery records matching active filters")
+    batteries: List[BatteryFleetItem] = Field(default_factory=list, description="Filtered battery list")
+    status: str = "success"
+

@@ -137,3 +137,25 @@ export interface ModuleTelemetry {
   maxTemp: number;
   minTemp: number;
 }
+
+export interface BatteryFleetItem {
+  battery_id: string;
+  battery_type: string;
+  state_of_health_pct: number;
+  soh_status: 'HEALTHY' | 'WARNING' | 'CRITICAL';
+  risk_level: 'NORMAL' | 'SAFE' | 'WARNING' | 'CRITICAL';
+  remaining_useful_life_cycles: number;
+  rul_category: 'HIGH' | 'MEDIUM' | 'LOW';
+  voltage: number;
+  current: number;
+  max_temp: number;
+  cumulative_cycles: number;
+}
+
+export interface FleetFilterResponse {
+  total_count: number;
+  filtered_count: number;
+  batteries: BatteryFleetItem[];
+  status: string;
+}
+

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Activity, Cpu, Flame, Zap, BarChart3, Clock, LineChart } from 'lucide-react';
 import { HealthDegradationView } from '../components/HealthDegradationView';
+import { BatteryHealthFilterView } from '../components/BatteryHealthFilterView';
 import { TelemetryCharts } from '../components/TelemetryCharts';
 import { useTelemetry } from '../hooks/useTelemetry';
 
@@ -70,6 +71,11 @@ export const AnalyticsPage: React.FC = () => {
           <span>SOH CAPACITY DEGRADATION FORECAST (1000 CYCLES)</span>
         </h2>
         <HealthDegradationView health={telemetry.health} />
+      </div>
+
+      {/* Battery Health Fleet Filters Section */}
+      <div className="p-6 rounded-2xl bg-[#0a0f14]/85 border border-white/5 space-y-4">
+        <BatteryHealthFilterView />
       </div>
     </div>
   );

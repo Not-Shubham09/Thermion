@@ -99,3 +99,23 @@ docker-compose up --build
 ```
 *   **Web Portal**: `http://localhost:3000`
 *   **Interactive API documentation**: `http://localhost:8000/docs`
+
+---
+
+## 🔍 Advanced Battery Health Filters Feature
+
+### Available Filters
+- **State of Health (SOH)**: Filter by health levels (`Healthy` ≥ 90%, `Warning` 80–90%, `Critical` < 80%).
+- **Thermal Risk**: Filter by risk levels (`Normal / Safe`, `Warning`, `Critical`).
+- **Remaining Useful Life (RUL)**: Filter by remaining cycle categories (`High` ≥ 500 cycles, `Medium` 200–500 cycles, `Low` < 200 cycles).
+- **Battery ID / Search**: Text search by Battery ID or form factor geometry (e.g. `CELL_1_4`, `cell_18650_001`).
+- **Combined Filtering & Clear**: Filter criteria combine with AND logic; click **[Clear Filters]** to reset.
+
+### How It Works
+- **Backend API**: Route `GET /api/v1/health/fleet` processes `soh`, `risk`, `rul`, and `search` query parameters via `BatteryFleetService` in `backend/services/fleet_service.py`.
+- **Frontend UI**: Component `BatteryHealthFilterView.tsx` renders interactive search & dropdown controls with instant evaluation and zero-result empty state.
+
+### How to Test
+1. **Backend Tests**: Run `.venv/bin/pytest backend/tests/test_fleet_filters.py`
+2. **Frontend UI**: Navigate to `/analytics` or view the Arrhenius Degradation Engine panel, search for `CELL_1_4` or select `Thermal Risk = Critical` + `SOH = Critical` to filter matching battery records.
+

@@ -5,6 +5,7 @@ Defines REST API routes for model temperature prediction, battery safety agent a
 control recommendations, and state-of-health degradation forecasting.
 """
 
+from typing import Optional
 from fastapi import APIRouter, HTTPException, status, Request
 
 from backend.models.schemas import (
@@ -17,12 +18,14 @@ from backend.models.schemas import (
     HealthRequest,
     HealthResponse,
     SystemStatusResponse,
+    FleetFilterResponse,
 )
 from backend.services.prediction import PredictionService
 from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
 from backend.services.system_status import SystemStatusService
+from backend.services.fleet_service import fleet_service
 from backend.utils.physics_validation import PhysicsValidator
 from backend.utils.exceptions import ThermionBaseException
 
@@ -181,5 +184,36 @@ def connect_vehicle_source(payload: dict):
 )
 def stream_vehicle_telemetry():
     return vehicle_manager.get_telemetry_frame()
+
+
+# ── Battery Fleet Filter Endpoint ────────────────────────────────────────────
+
+@router.get(
+    "/health/fleet",
+    response_model=FleetFilterResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Filter Battery Health Fleet Records",
+    description="Returns filtered battery records using combined SOH level, Thermal Risk, RUL category, and Battery ID search parameters."
+)
+def filter_battery_fleet(
+    soh: Optional[str] = "ALL",
+    risk: Optional[str] = "ALL",
+    rul: Optional[str] = "ALL",
+    search: Optional[str] = "",
+) -> FleetFilterResponse:
+    try:
+        result = fleet_service.filter_fleet(
+            soh_filter=soh,
+            risk_filter=risk,
+            rul_filter=rul,
+            search_query=search
+        )
+        return FleetFilterResponse(**result)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Fleet filtering error: {str(e)}"
+        )
+
 
 

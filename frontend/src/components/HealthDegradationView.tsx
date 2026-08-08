@@ -2,6 +2,7 @@ import React from 'react';
 import { HealthResponse } from '../types/telemetry';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { Battery, Zap, RefreshCw, Activity, ShieldCheck } from 'lucide-react';
+import { BatteryHealthFilterView } from './BatteryHealthFilterView';
 
 interface HealthProps {
   health: HealthResponse | null;
@@ -132,6 +133,11 @@ export const HealthDegradationView: React.FC<HealthProps> = ({ health }) => {
             </LineChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      {/* Battery Health Fleet Filters Panel */}
+      <div className="pt-4 border-t border-white/10">
+        <BatteryHealthFilterView />
       </div>
 
     </div>
