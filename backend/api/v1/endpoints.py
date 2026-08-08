@@ -17,12 +17,15 @@ from backend.models.schemas import (
     HealthRequest,
     HealthResponse,
     SystemStatusResponse,
+    AlertAcknowledgeRequest,
+    AlertAcknowledgementRecord,
 )
 from backend.services.prediction import PredictionService
 from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
 from backend.services.system_status import SystemStatusService
+from backend.services.alert_acknowledgement import ack_service
 from backend.utils.physics_validation import PhysicsValidator
 from backend.utils.exceptions import ThermionBaseException
 
@@ -181,5 +184,72 @@ def connect_vehicle_source(payload: dict):
 )
 def stream_vehicle_telemetry():
     return vehicle_manager.get_telemetry_frame()
+
+
+# ── Alert Acknowledgement Endpoints ──────────────────────────────────────────
+
+@router.post(
+    "/alerts/acknowledge",
+    response_model=AlertAcknowledgementRecord,
+    status_code=status.HTTP_200_OK,
+    summary="Acknowledge Battery Alert / Warning",
+    description="Persists technician or user acknowledgement for thermal risk, degradation, or RUL warnings with optional notes."
+)
+def acknowledge_alert(payload: AlertAcknowledgeRequest) -> AlertAcknowledgementRecord:
+    try:
+        clean_id = (payload.alert_id or "").strip()
+        if not clean_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Alert ID cannot be empty or blank."
+            )
+        result = ack_service.acknowledge_alert(
+            alert_id=clean_id,
+            battery_id=payload.battery_id,
+            warning_type=payload.warning_type,
+            technician_note=payload.technician_note,
+            technician_name=payload.technician_name
+        )
+        return AlertAcknowledgementRecord(**result)
+    except HTTPException:
+        raise
+    except ValueError as ve:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(ve)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Acknowledgement error: {str(e)}"
+        )
+
+
+@router.get(
+    "/alerts/acknowledgements",
+    status_code=status.HTTP_200_OK,
+    summary="Get All Alert Acknowledgements",
+    description="Returns all active battery alert acknowledgement records keyed by alert ID."
+)
+def get_all_acknowledgements():
+    return ack_service.get_all_acknowledgements()
+
+
+@router.get(
+    "/alerts/acknowledgements/{alert_id}",
+    response_model=AlertAcknowledgementRecord,
+    status_code=status.HTTP_200_OK,
+    summary="Get Specific Alert Acknowledgement",
+    description="Returns persistent acknowledgement details for a given alert ID or 404 if unacknowledged."
+)
+def get_acknowledgement(alert_id: str) -> AlertAcknowledgementRecord:
+    record = ack_service.get_acknowledgement(alert_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No acknowledgement record found for alert ID '{alert_id}'."
+        )
+    return AlertAcknowledgementRecord(**record)
+
 
 

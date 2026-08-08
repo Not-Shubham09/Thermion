@@ -301,6 +301,43 @@ __all__ = [
     "AnalysisRequest", "AnalysisResponse",
     "RecommendationRequest", "RecommendationResponse",
     "HealthRequest", "HealthResponse",
+    # Alert Acknowledgements
+    "AlertAcknowledgeRequest", "AlertAcknowledgementRecord",
     # System (Gautam)
     "ApplicationInfo", "SystemInfo", "PyTorchInfo", "ModelInfo", "ApiInfo", "SystemStatusResponse",
 ]
+
+
+# ── 6. Alert Acknowledgement Schemas ──────────────────────────────────────────
+
+class AlertAcknowledgeRequest(BaseModel):
+    """Payload for acknowledging a thermal, degradation, or RUL warning."""
+    alert_id: str = Field(..., min_length=1, description="Unique alert identifier e.g. alt_001, warn_deg_01")
+    battery_id: Optional[str] = Field("cell_18650_001", description="Associated battery cell/record ID")
+    warning_type: Optional[str] = Field("THERMAL_RISK", description="Type of warning: THERMAL_RISK, DEGRADATION, RUL_WARNING")
+    technician_note: Optional[str] = Field("", description="User or technician inspection note")
+    technician_name: Optional[str] = Field("Lead Technician", description="Name of acknowledging technician or user")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "alert_id": "alt_001",
+                "battery_id": "cell_18650_001",
+                "warning_type": "THERMAL_RISK",
+                "technician_note": "Inspected battery cell; active cooling verified.",
+                "technician_name": "Lead Technician"
+            }
+        }
+
+
+class AlertAcknowledgementRecord(BaseModel):
+    """Acknowledgement record details returned by backend API."""
+    alert_id: str
+    battery_id: Optional[str] = "cell_18650_001"
+    warning_type: str = "THERMAL_RISK"
+    status: Literal["ACKNOWLEDGED", "UNACKNOWLEDGED"] = "ACKNOWLEDGED"
+    technician_note: Optional[str] = ""
+    technician_name: Optional[str] = "Lead Technician"
+    acknowledged_at: str
+    status_code: str = "success"
+

@@ -1,0 +1,42 @@
+{
+  "alt_001": {
+    "alert_id": "alt_001",
+    "battery_id": "cell_18650_001",
+    "warning_type": "THERMAL_RISK",
+    "status": "ACKNOWLEDGED",
+    "technician_note": "Battery inspected by thermal engineering team. Active cooling system rate increased to 45 L/min.",
+    "technician_name": "Lead Technician",
+    "acknowledged_at": "2026-08-08T05:35:23.916593+00:00",
+    "status_code": "success"
+  },
+  "test_warn_001": {
+    "alert_id": "test_warn_001",
+    "battery_id": "cell_18650_001",
+    "warning_type": "THERMAL_RISK",
+    "status": "ACKNOWLEDGED",
+    "technician_note": "Cooling fan speed increased to max.",
+    "technician_name": "Technician Hardik",
+    "acknowledged_at": "2026-08-08T05:35:39.339105+00:00",
+    "status_code": "success"
+  },
+  "warn_thermal_099": {
+    "alert_id": "warn_thermal_099",
+    "battery_id": "cell_18650_001",
+    "warning_type": "THERMAL_RISK",
+    "status": "ACKNOWLEDGED",
+    "technician_note": "Battery inspected manually. Active cooling set to max.",
+    "technician_name": "Lead Technician",
+    "acknowledged_at": "2026-08-08T05:37:24.392860+00:00",
+    "status_code": "success"
+  },
+  "warn_deg_cell_002": {
+    "alert_id": "warn_deg_cell_002",
+    "battery_id": "cell_prismatic_002",
+    "warning_type": "DEGRADATION",
+    "status": "ACKNOWLEDGED",
+    "technician_note": "SOH below 80%. Cell scheduled for balancing cycle.",
+    "technician_name": "Senior Reliability Engineer",
+    "acknowledged_at": "2026-08-08T05:37:24.396159+00:00",
+    "status_code": "success"
+  }
+}

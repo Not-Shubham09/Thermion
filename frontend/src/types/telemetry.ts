@@ -108,6 +108,16 @@ export interface HistoricalTelemetryPoint {
   risk_level: RiskLevel;
 }
 
+export interface AlertAcknowledgement {
+  alert_id: string;
+  battery_id?: string;
+  warning_type: string;
+  status: 'ACKNOWLEDGED' | 'UNACKNOWLEDGED';
+  technician_note?: string;
+  technician_name?: string;
+  acknowledged_at: string;
+}
+
 export interface ThermalAlertLog {
   id: string;
   timestamp: string;
@@ -120,6 +130,7 @@ export interface ThermalAlertLog {
   anomaly_coordinate?: string;
   mitigation_applied?: string | boolean;
   active_mitigation?: boolean | string;
+  acknowledgement?: AlertAcknowledgement;
 }
 
 export interface TelemetryFrame {

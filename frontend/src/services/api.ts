@@ -11,6 +11,7 @@ import {
   SafetyAnalysisResponse,
   RecommendationResponse,
   HealthResponse,
+  AlertAcknowledgement,
 } from '../types/telemetry';
 import { SystemStatusResponse } from '../types/system';
 import { MockApiService } from './mockApi';
@@ -172,5 +173,51 @@ export class ApiService {
       this._lastBackendOk = false;
       return false;
     }
+  }
+
+  // ── Alert Acknowledgement Endpoints ─────────────────────────────────────
+
+  public static async acknowledgeAlert(
+    alertId: string,
+    batteryId: string = 'cell_18650_001',
+    warningType: string = 'THERMAL_RISK',
+    technicianNote: string = '',
+    technicianName: string = 'Lead Technician'
+  ): Promise<AlertAcknowledgement | null> {
+    const res = await apiFetch<AlertAcknowledgement>('/alerts/acknowledge', {
+      method: 'POST',
+      body: JSON.stringify({
+        alert_id: alertId,
+        battery_id: batteryId,
+        warning_type: warningType,
+        technician_note: technicianNote,
+        technician_name: technicianName,
+      }),
+    });
+
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    this._lastBackendOk = false;
+    return null;
+  }
+
+  public static async getAlertAcknowledgements(): Promise<Record<string, AlertAcknowledgement>> {
+    const res = await apiFetch<Record<string, AlertAcknowledgement>>('/alerts/acknowledgements');
+    if (res.ok && res.data) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    return {};
+  }
+
+  public static async getAlertAcknowledgement(alertId: string): Promise<AlertAcknowledgement | null> {
+    const res = await apiFetch<AlertAcknowledgement>(`/alerts/acknowledgements/${encodeURIComponent(alertId)}`);
+    if (res.ok) {
+      this._lastBackendOk = true;
+      return res.data;
+    }
+    return null;
   }
 }

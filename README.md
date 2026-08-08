@@ -98,4 +98,21 @@ Spin up the platform stack (database, backend engine, and React client) using Do
 docker-compose up --build
 ```
 *   **Web Portal**: `http://localhost:3000`
+*   **FastAPI Engine**: `http://localhost:8000/docs`
+
+---
+
+## 🛡️ Battery Alert Acknowledgement Feature
+
+### What It Does
+Provides persistent technician and user acknowledgement for battery health records when thermal risk, degradation, or Remaining Useful Life (RUL) warnings are triggered. Allows technicians to attach notes, record inspection status, and track timestamps directly within the platform.
+
+### How It Works
+- **Backend API**: Endpoints `POST /api/v1/alerts/acknowledge`, `GET /api/v1/alerts/acknowledgements`, and `GET /api/v1/alerts/acknowledgements/{alert_id}` handle persistent storage of acknowledgement status (`ACKNOWLEDGED`), technician notes, user signatures, and UTC timestamps via `AlertAcknowledgementService`.
+- **Frontend Integration**: Integrated into the Thermal Alert Notification Center (`AlertsPage.tsx`) and the Autonomous Safety Agent panel (`SafetyAgentPanel.tsx`). Displays `✓ Acknowledged` status badges, technician inspection notes, and input controls. Acknowledgements persist across page refreshes via backend REST API storage.
+
+### How to Test
+1. **Backend Tests**: Run `.venv/bin/pytest backend/tests/test_alert_acknowledgement.py`
+2. **Frontend UI**: Navigate to `/alerts` or view the Autonomous Safety Agent panel on the Dashboard, click **[Acknowledge Alert]**, type an inspection note (e.g. *"Battery inspected and temperature is being monitored."*), save, and refresh the browser page. The record remains acknowledged.
+
 *   **Interactive API documentation**: `http://localhost:8000/docs`

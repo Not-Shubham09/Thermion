@@ -102,3 +102,18 @@ class SafetyEvent(Base):
     recommended_c_rate = Column(Float)        # From recommendation engine
 
     telemetry = relationship("TelemetryRecord", back_populates="safety_event")
+
+
+class AlertAcknowledgement(Base):
+    """Persistent user/technician acknowledgement of thermal risk, degradation, or RUL warnings."""
+    __tablename__ = "alert_acknowledgements"
+
+    id = Column(Integer, primary_key=True)
+    alert_id = Column(String(100), unique=True, index=True, nullable=False)
+    battery_id = Column(String(100), nullable=True)
+    warning_type = Column(String(100), nullable=False)
+    status = Column(String(50), default="ACKNOWLEDGED", nullable=False)
+    technician_note = Column(String(1000), nullable=True)
+    technician_name = Column(String(100), default="Lead Technician")
+    acknowledged_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
