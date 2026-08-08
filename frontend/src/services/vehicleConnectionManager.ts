@@ -100,13 +100,13 @@ export class VehicleConnectionManager {
   public static getStatusBadgeLabel(): { label: string; color: string } {
     switch (this.activeType) {
       case 'SIMULATION':
-        return { label: '● Connected (Simulation)', color: 'text-[#00D27A] bg-[#00D27A]/10 border-[#00D27A]/30' };
+        return { label: '● DEMO SIMULATION', color: 'text-[#00D27A] bg-[#00D27A]/10 border-[#00D27A]/30' };
       case 'MANUAL':
-        return { label: '● Connected (Manual)', color: 'text-[#FFB84D] bg-[#FFB84D]/10 border-[#FFB84D]/30' };
+        return { label: '● MANUAL INPUT', color: 'text-[#FFB84D] bg-[#FFB84D]/10 border-[#FFB84D]/30' };
       case 'CSV':
-        return { label: '● Connected (CSV Log)', color: 'text-[#3FD8FF] bg-[#3FD8FF]/10 border-[#3FD8FF]/30' };
+        return { label: '● CSV LOG PLAYBACK', color: 'text-[#3FD8FF] bg-[#3FD8FF]/10 border-[#3FD8FF]/30' };
       case 'BLUETOOTH_OBD2':
-        return { label: '● Bluetooth Ready (Hardware Req.)', color: 'text-amber-400 bg-amber-400/10 border-amber-400/30' };
+        return { label: '● BLUETOOTH READY (Hardware Req.)', color: 'text-amber-400 bg-amber-400/10 border-amber-400/30' };
     }
   }
 }

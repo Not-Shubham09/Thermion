@@ -1,0 +1,23 @@
+{
+  "dataset_name": "NASA Li-ion Battery Aging Dataset",
+  "source": "NASA Prognostics Center of Excellence (PCoE), Ames Research Center",
+  "official_url": "https://data.nasa.gov/dataset/li-ion-battery-aging-datasets",
+  "access_date": "2026-08-08",
+  "license": "Public Domain (US Government Work)",
+  "cells": ["B0005", "B0006", "B0007", "B0018"],
+  "chemistry": "LiNiCoAlO2 (NCA / Graphite)",
+  "form_factor": "18650 Cylindrical Cell",
+  "nominal_capacity_ah": 2.0,
+  "nominal_voltage_v": 3.7,
+  "voltage_range_v": [2.7, 4.2],
+  "temperature_sensor_location": "Exterior Cylindrical Cell Surface Casing (Surface Temperature T_surf)",
+  "ambient_temperature_deg_c": 24.0,
+  "sampling_interval_s": "Non-uniform (1.0s to 35.0s)",
+  "total_records": 600000,
+  "compatibility_status": "CONDITIONALLY_COMPATIBLE",
+  "required_harmonization": [
+    "Uniform 1.0-second temporal linear interpolation",
+    "NCA-specific OCV and Rint lookup table interpolation",
+    "18650 thermal capacity scaling (C_th = 37.35 J/K)"
+  ]
+}

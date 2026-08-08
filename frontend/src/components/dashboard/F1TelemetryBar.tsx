@@ -59,7 +59,7 @@ export const F1TelemetryBar: React.FC<F1TelemetryBarProps> = ({
           <Flame className="w-5 h-5" />
         </div>
         <div>
-          <span className="text-[10px] font-mono text-slate-400 uppercase block">PINN Peak Core</span>
+          <span className="text-[10px] font-mono text-slate-400 uppercase block">Peak Core Temp</span>
           <div className="flex items-baseline space-x-1">
             <span className="text-xl font-extrabold text-white font-mono">{coreTemp}</span>
             <span className="text-xs text-red-400 font-mono font-bold">°C</span>
