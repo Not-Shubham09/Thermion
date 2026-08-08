@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Canvas } from '@react-three/fiber';
 import { Scene } from '../components/3d/Scene';
 import { CameraPresetView } from '../components/3d/Camera';
 import { F1TelemetryBar } from '../components/dashboard/F1TelemetryBar';
@@ -139,13 +140,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             {/* R3F 3D Scene with Postprocessing */}
-            <Scene
-              geometryType={geometry}
-              prediction={prediction}
-              coolingRateH={coolingH}
-              presetView={cameraView}
-              showHeatmapOverlay={showHeatmap}
-            />
+            <div className="w-full h-[400px]">
+              <Canvas camera={{ position: [0, 2, 8], fov: 45 }}>
+                <Scene
+                  geometryType={geometry}
+                  prediction={prediction}
+                  coolingRateH={coolingH}
+                  presetView={cameraView}
+                  showHeatmapOverlay={showHeatmap}
+                />
+              </Canvas>
+            </div>
           </div>
 
           {/* 2D Heatmap Slice & Physics Residuals */}
