@@ -5,7 +5,8 @@ Defines REST API routes for model temperature prediction, battery safety agent a
 control recommendations, and state-of-health degradation forecasting.
 """
 
-from fastapi import APIRouter, HTTPException, status, Request
+from typing import Optional
+from fastapi import APIRouter, HTTPException, status, Request, Response
 
 from backend.models.schemas import (
     PredictRequest,
@@ -23,6 +24,7 @@ from backend.services.battery_agent import BatterySafetyAgent
 from backend.services.recommendation_engine import RecommendationEngine
 from backend.services.health_agent import BatteryHealthAgent
 from backend.services.system_status import SystemStatusService
+from backend.services.report_service import report_service
 from backend.utils.physics_validation import PhysicsValidator
 from backend.utils.exceptions import ThermionBaseException
 
@@ -181,5 +183,40 @@ def connect_vehicle_source(payload: dict):
 )
 def stream_vehicle_telemetry():
     return vehicle_manager.get_telemetry_frame()
+
+
+# ── Downloadable PDF Battery Health Report Endpoint ──────────────────────────
+
+@router.get(
+    "/health/battery/{battery_id}/report",
+    response_class=Response,
+    status_code=status.HTTP_200_OK,
+    summary="Download Executive Battery Health PDF Report",
+    description="Generates a publication-quality Thermion Battery Health Report PDF for the requested battery ID."
+)
+def download_battery_health_report(battery_id: str) -> Response:
+    try:
+        pdf_bytes = report_service.generate_pdf_report(battery_id)
+        filename = f"Thermion_Battery_Health_Report_{battery_id}.pdf"
+        headers = {
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        }
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers=headers
+        )
+    except ValueError as ve:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(ve)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Report generation error: {str(e)}"
+        )
+
 
 

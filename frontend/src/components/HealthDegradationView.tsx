@@ -1,18 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HealthResponse } from '../types/telemetry';
+import { ApiService } from '../services/api';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
-import { Battery, Zap, RefreshCw, Activity, ShieldCheck } from 'lucide-react';
+import { Battery, Zap, RefreshCw, Activity, ShieldCheck, Download } from 'lucide-react';
 
 interface HealthProps {
   health: HealthResponse | null;
 }
 
 export const HealthDegradationView: React.FC<HealthProps> = ({ health }) => {
+  const batteryId = health?.battery_id || 'cell_18650_001';
   const soh = health?.state_of_health_pct || 88.4;
   const cycles = health?.cumulative_cycles || 450;
   const irGrowth = health?.internal_resistance_growth || 1.12;
   const rul = health?.remaining_useful_life_cycles || 320;
   const ahRemaining = health?.capacity_ah || 2.65;
+
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
+
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    await ApiService.downloadBatteryHealthReport(batteryId);
+    setIsDownloading(false);
+  };
 
   // Generate degradation curve forecast data (Cycles 0 to 1000)
   const degradationData = Array.from({ length: 11 }).map((_, idx) => {
@@ -106,9 +116,19 @@ export const HealthDegradationView: React.FC<HealthProps> = ({ health }) => {
               SOH Fade Trajectory under continuous 45°C thermal stress
             </p>
           </div>
-          <span className="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-xl border border-cyan-500/20">
-            PREDICTIVE SOH ENGINE
-          </span>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={handleDownloadPdf}
+              disabled={isDownloading}
+              className="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 text-xs font-bold font-mono transition-all cursor-pointer flex items-center space-x-1.5 shadow-md shadow-cyan-500/10 disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isDownloading ? 'Building PDF...' : 'Download Report (PDF)'}</span>
+            </button>
+            <span className="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-3 py-1.5 rounded-xl border border-cyan-500/20">
+              PREDICTIVE SOH ENGINE
+            </span>
+          </div>
         </div>
 
         <div className="h-[320px] w-full pt-4">

@@ -173,4 +173,28 @@ export class ApiService {
       return false;
     }
   }
+
+  // ── Downloadable PDF Report Endpoint ────────────────────────────────────
+
+  public static async downloadBatteryHealthReport(batteryId: string = 'cell_18650_001'): Promise<boolean> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/health/battery/${batteryId}/report`);
+      if (!res.ok) {
+        throw new Error(`Report generation failed with status ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Thermion_Battery_Health_Report_${batteryId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      return true;
+    } catch (err) {
+      console.error('Error downloading battery report:', err);
+      return false;
+    }
+  }
 }

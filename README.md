@@ -99,3 +99,19 @@ docker-compose up --build
 ```
 *   **Web Portal**: `http://localhost:3000`
 *   **Interactive API documentation**: `http://localhost:8000/docs`
+
+---
+
+## 📄 Downloadable Battery Health Reports Feature
+
+### Report Overview
+Generates publication-quality executive PDF reports (`Thermion_Battery_Health_Report_{battery_id}.pdf`) containing real battery identification metadata, State of Health (SOH) evaluations, Remaining Useful Life (RUL) cycle projections, thermal safety audit metrics, live telemetry, and AI safety remediation actions.
+
+### API Endpoint
+- `GET /api/v1/health/battery/{battery_id}/report`
+- **Response**: Binary PDF document (`application/pdf`) with `Content-Disposition: attachment`.
+
+### How to Test
+1. **Backend Tests**: Run `.venv/bin/pytest backend/tests/test_battery_report_pdf.py`
+2. **Frontend UI**: Navigate to `/reports` or `/analytics`, select target battery ID (e.g. `cell_18650_001` or `CELL_1_4`), and click **[GENERATE HEALTH REPORT (PDF)]** to download the generated report directly.
+

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Download, CheckCircle2, ShieldCheck, Printer, FileSpreadsheet, Calendar, Sparkles } from 'lucide-react';
 import { useTelemetry } from '../hooks/useTelemetry';
+import { ApiService } from '../services/api';
 
 export const ReportsPage: React.FC = () => {
   const telemetry = useTelemetry();
@@ -31,6 +32,19 @@ export const ReportsPage: React.FC = () => {
     setTimeout(() => setDownloadSuccess(null), 3000);
   };
 
+  const [selectedBatteryId, setSelectedBatteryId] = useState<string>('cell_18650_001');
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
+
+  const handleDownloadPdfReport = async () => {
+    setIsGeneratingPdf(true);
+    const success = await ApiService.downloadBatteryHealthReport(selectedBatteryId);
+    setIsGeneratingPdf(false);
+    if (success) {
+      setDownloadSuccess(`Thermion Battery Report PDF downloaded for ${selectedBatteryId}!`);
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    }
+  };
+
   return (
     <div className="w-full min-h-screen bg-[#030406] text-[#F6F8FA] p-6 space-y-6 font-mono select-none">
       {/* Header */}
@@ -43,24 +57,30 @@ export const ReportsPage: React.FC = () => {
             </h1>
           </div>
           <p className="text-xs text-[#9DA8B5] mt-1">
-            Export thermal compliance certificates, telemetry logs, and battery health reports
+            Export thermal compliance certificates, telemetry logs, and battery health PDF reports
           </p>
         </div>
 
         <div className="flex items-center space-x-3">
-          <button
-            onClick={handleExportCsv}
-            className="px-4 py-2 rounded-xl bg-[#171D25] border border-white/10 text-xs text-white hover:text-[#3FD8FF] transition-all cursor-pointer flex items-center space-x-2 font-bold"
+          <select
+            value={selectedBatteryId}
+            onChange={(e) => setSelectedBatteryId(e.target.value)}
+            className="px-3 py-2 rounded-xl bg-[#0a0f14] border border-white/10 text-xs text-white focus:outline-none focus:border-[#3FD8FF] font-mono cursor-pointer"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#3FD8FF]" />
-            <span>EXPORT CSV</span>
-          </button>
+            <option value="cell_18650_001">Cell 18650_001 (Healthy)</option>
+            <option value="CELL_2_3">Cell CELL_2_3 (Warning)</option>
+            <option value="CELL_1_4">Cell CELL_1_4 (Critical)</option>
+            <option value="cell_prismatic_002">Prismatic 002</option>
+            <option value="PACK_NMC_811_001">Pack NMC 811</option>
+          </select>
+
           <button
-            onClick={handleExportPdf}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#3FD8FF] to-[#5A8CFF] text-black text-xs font-extrabold transition-all cursor-pointer flex items-center space-x-2 shadow-lg shadow-[#3FD8FF]/20"
+            onClick={handleDownloadPdfReport}
+            disabled={isGeneratingPdf}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-extrabold transition-all cursor-pointer flex items-center space-x-2 shadow-lg shadow-cyan-500/20 disabled:opacity-50"
           >
-            <Printer className="w-4 h-4 text-black" />
-            <span>PRINT / SAVE PDF</span>
+            <Download className="w-4 h-4 text-white" />
+            <span>{isGeneratingPdf ? 'GENERATING PDF...' : 'GENERATE HEALTH REPORT (PDF)'}</span>
           </button>
         </div>
       </div>
