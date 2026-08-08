@@ -26,7 +26,7 @@
     "status": "ACKNOWLEDGED",
     "technician_note": "Battery inspected manually. Active cooling set to max.",
     "technician_name": "Lead Technician",
-    "acknowledged_at": "2026-08-08T05:37:24.392860+00:00",
+    "acknowledged_at": "2026-08-08T05:44:12.020178+00:00",
     "status_code": "success"
   },
   "warn_deg_cell_002": {
@@ -36,7 +36,7 @@
     "status": "ACKNOWLEDGED",
     "technician_note": "SOH below 80%. Cell scheduled for balancing cycle.",
     "technician_name": "Senior Reliability Engineer",
-    "acknowledged_at": "2026-08-08T05:37:24.396159+00:00",
+    "acknowledged_at": "2026-08-08T05:44:12.023855+00:00",
     "status_code": "success"
   }
 }
